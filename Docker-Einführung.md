@@ -79,3 +79,7 @@ Das Image kann mit
     docker run --rm demo1
 
 ausgeführt werden. ``--rm`` sorgt dafür, dass der erzeugte Container nach dem Beenden gleich wieder gelöscht wird. Dazu und warum die Ausgabe nicht bunt ist später mehr.
+
+## Layer
+
+Mit jedem Befehl im Dockerfile der Dateioperationen ausführt, wird ein Datei Layer erzeugt. Siehe https://imagelayers.io/?images=debian:jessie
