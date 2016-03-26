@@ -48,3 +48,13 @@ Das debian:jessie Image könnte man jetzt schon mit
     docker run --rm -ti debian:jessie /bin/bash
 
 ausführen und eine Shell öffnen. Aber dazu später mehr. Jetzt geht es erstmal darum wie man eigene Images erzeugt.
+
+## Wie werden Images erzeugt?
+
+In der Regel werden Images skriptgesteuert durch ein "``Dockerfile``" erzeugt.
+
+Ein Beispiel:
+
+    FROM debian:jessie
+    RUN apt-get update && apt-get install -y lolcat
+    CMD zcat /usr/share/doc/apt/NEWS.Debian.gz | lolcat
