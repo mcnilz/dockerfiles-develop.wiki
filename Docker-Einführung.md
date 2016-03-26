@@ -42,3 +42,9 @@ zieht das neueste [Debian Jessie Image](https://hub.docker.com/_/debian/) von Do
     docker images
 
 kann man alle verfügbaren Images auflisten.
+
+Das debian:jessie Image könnte man jetzt schon mit
+
+    docker run --rm -ti debian:jessie /bin/bash
+
+ausführen und eine Shell öffnen. Aber dazu später mehr. Jetzt geht es erstmal darum wie man eigene Images erzeugt.
