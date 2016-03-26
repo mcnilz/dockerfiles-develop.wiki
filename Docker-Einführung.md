@@ -43,7 +43,7 @@ zieht das neueste [Debian Jessie Image](https://hub.docker.com/_/debian/) von Do
 
 kann man alle verfügbaren Images auflisten.
 
-Das debian:jessie Image könnte man jetzt schon mit
+Das ``debian:jessie`` Image könnte man jetzt schon mit
 
     docker run --rm -ti debian:jessie /bin/bash
 
@@ -53,8 +53,23 @@ ausführen und eine Shell öffnen. Aber dazu später mehr. Jetzt geht es erstmal
 
 In der Regel werden Images skriptgesteuert durch ein "``Dockerfile``" erzeugt.
 
-Ein Beispiel:
+Ein Beispiel (Dockerfile):
 
     FROM debian:jessie
-    RUN apt-get update && apt-get install -y lolcat
-    CMD zcat /usr/share/doc/apt/NEWS.Debian.gz | lolcat
+    RUN apt-get update && apt-get install -y lolcat sysvbanner && rm -r /var/lib/apt/lists/*
+    COPY readme.txt /
+    ENV PATH /usr/local/sbin:/usr/local/bin:/usr/sbin:/usr/bin:/sbin:/bin:/usr/games
+    CMD banner `cat /readme.txt` | lolcat
+
+Das neue Image baut auf dem Image ``debian:jessie`` auf. Es wird lolcat und sysvbanner installiert, die Datei ``readme.txt`` in das Rootverzeichnis kopiert und die Umgebungsvariable ``PATH``gesetzt. Außerdem wird mit ``CMD`` definiert welcher Befehl per Default ausgeführt wird, wenn beim Start nichts weiter angegeben wird.
+
+Liegt das Dockerfile und eine readme.txt im aktuellen Verzeichnis zu kann der Build mit folgendem Befehl angestoßen werden.
+
+    docker build --force-rm --tag demo1 .
+
+``--force-rm`` sorgt dafür, dass falls beim Build ein Fehler auftritt, die Hilfscontainer gelöscht werden und nicht auf Platte liegen bleiben. Im Normal sollte man diese Option immer angeben, dass man will bewusst die Container liegen lassen damit man den Fehler analysieren kann. Die Container kann man später immer noch mit ``docker rm`` löschen. Dazu später mehr.
+``--tag ...`` setzt ein Tag auf das Image. Hat schon ein anderes Image dieses Tag wird es dem Image weggenommen. Lässt man das Tag weg wird ein namenloses Image "``<none>`` erzeugt, dass man aber immer noch durch seine eindeutige Image ID identifizieren kann.
+
+    docker images
+
+sollte jetzt das Image listen.
