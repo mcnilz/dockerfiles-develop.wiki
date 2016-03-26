@@ -61,15 +61,21 @@ Ein Beispiel (Dockerfile):
     ENV PATH /usr/local/sbin:/usr/local/bin:/usr/sbin:/usr/bin:/sbin:/bin:/usr/games
     CMD banner `cat /readme.txt` | lolcat
 
-Das neue Image baut auf dem Image ``debian:jessie`` auf. Es wird lolcat und sysvbanner installiert, die Datei ``readme.txt`` in das Rootverzeichnis kopiert und die Umgebungsvariable ``PATH``gesetzt. Außerdem wird mit ``CMD`` definiert welcher Befehl per Default ausgeführt wird, wenn beim Start nichts weiter angegeben wird.
+Das neue Image baut auf dem Image ``debian:jessie`` auf. Es wird lolcat und sysvbanner installiert, die Datei ``readme.txt`` in das Rootverzeichnis kopiert und die Umgebungsvariable ``PATH``gesetzt. Außerdem wird mit ``CMD`` definiert welcher Befehl per default ausgeführt wird, wenn beim Start nichts weiter angegeben wird.
 
 Liegt das Dockerfile und eine readme.txt im aktuellen Verzeichnis zu kann der Build mit folgendem Befehl angestoßen werden.
 
     docker build --force-rm --tag demo1 .
 
-``--force-rm`` sorgt dafür, dass falls beim Build ein Fehler auftritt, die Hilfscontainer gelöscht werden und nicht auf Platte liegen bleiben. Im Normal sollte man diese Option immer angeben, dass man will bewusst die Container liegen lassen damit man den Fehler analysieren kann. Die Container kann man später immer noch mit ``docker rm`` löschen. Dazu später mehr.
+``--force-rm`` sorgt dafür, dass falls beim Build ein Fehler auftritt, die Hilfscontainer gelöscht werden und nicht auf Platte liegen bleiben. Im Normal sollte man diese Option immer angeben, außer man will bewusst die Container liegen lassen damit man den Fehler analysieren kann. Die Container kann man später immer noch mit ``docker rm`` löschen. Dazu später mehr.
 ``--tag ...`` setzt ein Tag auf das Image. Hat schon ein anderes Image dieses Tag wird es dem Image weggenommen. Lässt man das Tag weg wird ein namenloses Image "``<none>`` erzeugt, dass man aber immer noch durch seine eindeutige Image ID identifizieren kann.
 
     docker images
 
 sollte jetzt das Image listen.
+
+Das Image kann mit
+
+    docker run --rm demo1
+
+ausgeführt werden. ``--rm`` sorgt dafür, dass der erzeugte Container nach dem Beenden gleich wieder gelöscht wird. Dazu und warum die Ausgabe nicht bunt ist später mehr.
