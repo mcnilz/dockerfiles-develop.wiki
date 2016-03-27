@@ -131,3 +131,23 @@ Beispiele:
 
 * MySQL: [docker-entrypoint.sh](https://github.com/docker-library/mysql/blob/master/5.7/docker-entrypoint.sh)
 * Duply Image (von mir): [entrypoint.sh](https://github.com/mcnilz/dockerfiles-develop/blob/master/duply/entrypoint.sh)
+
+# Container
+
+Startet man ein Image mit ``docker run IMAGE``, so entsteht ein Container. Das zu Grunde liegende Filesystem besteht aus den Layern des Images plus einem weiteren Layer für den Container. Alle Schreiboperationen zur Laufzeit des Containers landen in diesem Layer.
+
+## ``docker run`` Beispiele
+
+Nocheinmal das Beispiel von oben:
+
+    docker run --rm demo1
+
+Das Image ``demo1`` wird ausgeführt. Da kein Deamon-Prozess gestartet wird, beendet sich der Container nach der Ausgabe durch ``lolcat``. ``--rm`` sorgt dafür, dass der Container gleich wieder inklusive des "Zusatzlayers" gelöscht wird. Die Ausgabe ist nicht farbig, weil ``lolcat`` kein pseudo-TTY vorfindet. Mit dem Parameter ``--tty`` (``-t``) können wir das aber bereitstellen:
+
+    docker run --tty --rm demo1
+
+Sollen Container gestartet werden bei denen Eingaben möglich sein sollen, wird ``--interactive`` (``-i``) angegeben:
+
+    docker run --tty --interactive --rm demo1 /bin/bash
+
+Hier wird nicht ``lolcat`` ausgeführt, sondern das angegebene Kommando /bin/bash. Wir erhalten damit eine interaktive Shell.
