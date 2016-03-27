@@ -95,3 +95,7 @@ Layer schaffen außerdem die Möglichkeit Buildschritte zu cachen. Führt man de
 Das Wissen darum kann beim Schreiben neuer Dockerfiles viel Zeit sparen. Lang andauernde Buildschritte wie ``apt-get install ...`` lässt man möglichst am Anfang ausführen und macht Änderungen erst danach. Dateien kopiert man erst in das Image vor den Schritten von denen sie benötigt werden.
 
 TODO Beispiel
+
+## Schnittstellen
+
+Schnittstellen zur Außenwelt sind in erste Linie das Netzwerk und das Filesystem.
