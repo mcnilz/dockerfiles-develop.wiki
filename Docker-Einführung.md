@@ -87,4 +87,6 @@ ausgeführt werden. ``--rm`` sorgt dafür, dass der erzeugte Container nach dem 
 
 ## Layer
 
-Mit jedem Befehl im Dockerfile der Dateioperationen ausführt, wird ein Datei Layer erzeugt. Siehe https://imagelayers.io/?images=debian:jessie
+Mit jedem Befehl im Dockerfile der Dateioperationen ausführt, wird ein Datei Layer erzeugt. Auf [imagelayers.io](https://imagelayers.io/?images=debian:jessie,php:5.6-apache) kann man sich die Layer von Images visualisieren lassen. Verlinkt sind hier die Images ``debian:jessie``und ``php:5.6-apache``. Da das PHP Image auf dem Debian Image basiert, haben Sie ein gemeinsames Layer. Gemeinsame Layer verbrauchen auch nur einmal Platz auf der Festplatte.
+
+Mit jedem Layer vergrößert sich das Image. Es ist wichtig zu verstehen, dass man die Imagegröße nicht durch löschen von Dateien aus geerbten Layern verkleinert werden kann. Temporäre Dateien muss man immer im gleichen Arbeitsschritt aufräumen. Darum werden z.B. oben nach dem ``apt-get update``mit ``rm -r /var/lib/apt/lists/*`` die Paketlisten gleich im selben Schritt wieder gelöscht.
