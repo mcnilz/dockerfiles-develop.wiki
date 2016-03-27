@@ -125,7 +125,7 @@ Vielleicht hast du im MySQL ``Dockerfile`` auch schon den neuen Befehl ``ENTRYPO
     ENTRYPOINT ["/entrypoint.sh"]
     CMD ["mysqld"]
 
-Oben wurde schon angedeutet, dass mit ``CMD`` das Standardkommando definieren kann, dass beim Start des Images aufgeführt wird. Oft ist es so, dass man beim Start sehr grundlegende Initalisierungen vornehmen will. Mit dem ``ENTRYPOINT`` kann man ein Skript oder Programm definieren, welches noch vor dem ``CMD`` ausgeführt wird. Das ``CMD`` selbst ist dann nur noch ein Parameter des ``ENTRYPOINT`-Skripts. Das Skript kann das ``CMD`` ignorieren oder verarbeiten. Wie man diesen Mechanismus nutzt ist freigestellt.
+Oben wurde schon angedeutet, dass mit ``CMD`` das Standardkommando definieren kann, dass beim Start des Images aufgeführt wird. Oft ist es so, dass man beim Start sehr grundlegende Initalisierungen vornehmen will. Mit dem ``ENTRYPOINT`` kann man ein Skript oder Programm definieren, welches noch vor dem ``CMD`` ausgeführt wird. Das ``CMD`` selbst ist dann nur noch ein Parameter des ``ENTRYPOINT``-Skripts. Das Skript kann das ``CMD`` ignorieren oder verarbeiten. Wie man diesen Mechanismus nutzt ist freigestellt.
 
 Beispiele:
 
