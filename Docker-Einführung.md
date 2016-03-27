@@ -150,4 +150,12 @@ Sollen Container gestartet werden bei denen Eingaben möglich sein sollen, wird 
 
     docker run --tty --interactive --rm demo1 /bin/bash
 
-Hier wird nicht ``lolcat`` ausgeführt, sondern das angegebene Kommando /bin/bash. Wir erhalten damit eine interaktive Shell.
+Hier wird nicht ``lolcat`` ausgeführt, sondern das angegebene Kommando /bin/bash. Wir erhalten damit eine interaktive Shell. Alles was wir innerhalb dieser Shell machen geht beim Beenden verloren, da wir ``--rm`` angegeben habe.
+
+    docker run --tty --interactive --name demo1 demo1 /bin/bash
+
+Hier haben wir ``--rm`` weggelassen und dafür mit ``--name demo1`` dem Container einen Namen gegeben. Nach dem Beenden ist der Container weiterhin vorhanden. Mit ``docker ps --all`` können wir alle Container auflisten. ``demo1`` sollte dabei sein. Mit
+
+    docker start --interactive demo1
+
+können wir den Container neustarten. Änderungen die wir zuvor gemacht haben, sollten sichtbar sein.
