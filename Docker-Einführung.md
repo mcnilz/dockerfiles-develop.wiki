@@ -70,8 +70,10 @@ Liegt das Dockerfile und eine readme.txt im aktuellen Verzeichnis su kann der Bu
     docker build --force-rm --tag demo1 .
 
 ``--force-rm`` sorgt dafür, dass falls beim Build ein Fehler auftritt, die Hilfscontainer gelöscht werden und nicht auf Platte liegen bleiben. Im Normalfall sollte man diese Option immer angeben, außer man will bewusst die Container liegen lassen damit man den Fehler analysieren kann. Die Container kann man später immer noch mit ``docker rm`` löschen. Dazu später mehr.
+
 ``--tag ...`` setzt ein Tag auf das Image. Hat schon ein anderes Image dieses Tag wird es dem Image weggenommen. Lässt man das Tag weg wird ein namenloses Image "``<none>`` erzeugt, dass man aber immer noch durch seine eindeutige Image ID identifizieren kann.
-Zu Beginn des Builds werden alle Dateien inklusive Unterverzeichnis in dem sich das ``Dockerfile`` befindet zum Daemon übertragen. Sollen bestimmte Dateien ausgeschlossen werden, so kann man eine ``[.dockerignore](https://docs.docker.com/engine/reference/builder/#dockerignore-file)`` Datei anlegen. Das ist besonders Wichtig, wenn der Transfer über das Netzwerk geht.
+
+Zu Beginn des Builds werden alle Dateien inklusive Unterverzeichnis in dem sich das ``Dockerfile`` befindet zum Daemon übertragen. Sollen bestimmte Dateien ausgeschlossen werden, so kann man eine [``.dockerignore``](https://docs.docker.com/engine/reference/builder/#dockerignore-file) Datei anlegen. Das ist besonders wichtig, wenn der Transfer über das Netzwerk geht.
 
     docker images
 
