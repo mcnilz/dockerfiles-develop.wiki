@@ -31,6 +31,8 @@ Anschließend
 
 ausführen und neustarten. Die Funktion ist oft nicht per Default aktiviert, weil sie ein wenig Performance kostet.
 
+Docker läuft als Daemon. Als Schnittstelle dient das Unix Socket ``/var/run/docker.sock``. Es kann aber auch zusätzlich TCP mit TLS konfiguriert werden. Dies wird benötigt, wenn man auf Docker remote zugreifen möchte. Als Client dient das gleiche Go Binary wie für den Server.
+
 ## Images
 
 Um Docker nutzen zu können, benötigt man Images, die man ausführen kann. Entweder zieht man sich fertige Images aus dem Internet oder erzeugt selbst welche. Die Hauptquelle für Images ist [hub.docker.com](https://hub.docker.com/explore/). Diese Registry ist in Docker vorkonfiguriert. Ein einfaches
@@ -69,6 +71,7 @@ Liegt das Dockerfile und eine readme.txt im aktuellen Verzeichnis su kann der Bu
 
 ``--force-rm`` sorgt dafür, dass falls beim Build ein Fehler auftritt, die Hilfscontainer gelöscht werden und nicht auf Platte liegen bleiben. Im Normalfall sollte man diese Option immer angeben, außer man will bewusst die Container liegen lassen damit man den Fehler analysieren kann. Die Container kann man später immer noch mit ``docker rm`` löschen. Dazu später mehr.
 ``--tag ...`` setzt ein Tag auf das Image. Hat schon ein anderes Image dieses Tag wird es dem Image weggenommen. Lässt man das Tag weg wird ein namenloses Image "``<none>`` erzeugt, dass man aber immer noch durch seine eindeutige Image ID identifizieren kann.
+Zu Beginn des Builds werden alle Dateien inklusive Unterverzeichnis in dem sich das ``Dockerfile`` befindet zum Daemon übertragen. Sollen bestimmte Dateien ausgeschlossen werden, so kann man eine ``[.dockerignore](https://docs.docker.com/engine/reference/builder/#dockerignore-file)`` Datei anlegen. Das ist besonders Wichtig, wenn der Transfer über das Netzwerk geht.
 
     docker images
 
