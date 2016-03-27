@@ -99,3 +99,20 @@ TODO Beispiel
 ## Schnittstellen
 
 Schnittstellen zur Außenwelt sind in erste Linie das Netzwerk und das Filesystem.
+
+Soll im Image ein Server laufen, so kann man im ``Dockerfile`` mit dem ``EXPOSE`` Befehl einen oder mehrere Ports angeben auf dem der Dienst lauscht.
+
+Benötigt der Dienst Zugriff auf das Dateisystem um Daten persistent zu halten, so sollten die benötigten Verzeichnisse "Volumes" werden. Mit dem ``VOLUME`` Befehl im ``Dockerfile`` kann dies erreicht werden.
+
+Ein Beispiel für ``EXPOSE``und ``VOLUME`` sieht man im Dockerfile des offiziellen MySQL auf [github:mysql:5.7/Dockerfile](https://github.com/docker-library/mysql/blob/master/5.7/Dockerfile)
+
+    EXPOSE 3306
+    VOLUME /var/lib/mysql
+
+MySQL läuft auf Port ``3306`` und speichert die Daten im Verzeichnis ``/var/lib/mysql``
+
+Auf den Buildvorgang haben ``EXPOSE``und ``VOLUME`` keine Auswirkung. Es entstehen dadurch nur Metainformationen, die später beim Starten des Images als Container relevant sind. Dazu später mehr.
+
+Diese Informationen kann man von dem fertigen Image auch abfragen:
+
+    docker inspect --type image -f "Ports: {{ .ContainerConfig.ExposedPorts }} Volumes: {{ .ContainerConfig.Volumes }}" mysql
