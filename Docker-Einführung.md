@@ -159,3 +159,12 @@ Hier haben wir ``--rm`` weggelassen und dafür mit ``--name demo1`` dem Containe
     docker start --interactive demo1
 
 können wir den Container neustarten. Änderungen die wir zuvor gemacht haben, sollten sichtbar sein.
+
+Den Container samt Layer können wir so löschen:
+
+    docker rm demo1
+
+Das Image löschen wir mit
+
+    docker rmi demo1
+
