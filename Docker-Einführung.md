@@ -90,3 +90,8 @@ ausgeführt werden. ``--rm`` sorgt dafür, dass der erzeugte Container nach dem 
 Mit jedem Befehl im Dockerfile der Dateioperationen ausführt, wird ein Datei Layer erzeugt. Auf [imagelayers.io](https://imagelayers.io/?images=debian:jessie,php:5.6-apache) kann man sich die Layer von Images visualisieren lassen. Verlinkt sind hier die Images ``debian:jessie``und ``php:5.6-apache``. Da das PHP Image auf dem Debian Image basiert, haben Sie ein gemeinsames Layer. Gemeinsame Layer verbrauchen auch nur einmal Platz auf der Festplatte.
 
 Mit jedem Layer vergrößert sich das Image. Es ist wichtig zu verstehen, dass man die Imagegröße nicht durch löschen von Dateien aus geerbten Layern verkleinert werden kann. Temporäre Dateien muss man immer im gleichen Arbeitsschritt aufräumen. Darum werden z.B. oben nach dem ``apt-get update``mit ``rm -r /var/lib/apt/lists/*`` die Paketlisten gleich im selben Schritt wieder gelöscht.
+
+Layer schaffen außerdem die Möglichkeit Buildschritte zu cachen. Führt man den gleichen Build zweimal hintereinander aus, so wird man feststellen, dass der zweite Build sehr schnell durchläuft. Docker erkennt, dass der Build auf dem gleichen Baseimage, Quelldateien und Buildschritten besteht. Ändert man eine Zeile im Dockerfile, so muss nur ab dieser Stelle der nächste Build ausgeführt werden, den Rest holt Docker aus dem Cache.
+Das Wissen darum kann beim Schreiben neuer Dockerfiles viel Zeit sparen. Lang andauernde Buildschritte wie ``apt-get install ...`` lässt man möglichst am Anfang ausführen und macht Änderungen erst danach. Dateien kopiert man erst in das Image vor den Schritten von denen sie benötigt werden.
+
+TODO Beispiel
