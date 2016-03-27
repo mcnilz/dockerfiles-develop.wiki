@@ -116,3 +116,18 @@ Auf den Buildvorgang haben ``EXPOSE``und ``VOLUME`` keine Auswirkung. Es entsteh
 Diese Informationen kann man von dem fertigen Image auch abfragen:
 
     docker inspect --type image -f "Ports: {{ .ContainerConfig.ExposedPorts }} Volumes: {{ .ContainerConfig.Volumes }}" mysql
+
+## Startinformationen
+
+Vielleicht hast du im MySQL ``Dockerfile`` auch schon den neuen Befehl ``ENTRYPOINT`` gesehen:
+
+    COPY docker-entrypoint.sh /entrypoint.sh
+    ENTRYPOINT ["/entrypoint.sh"]
+    CMD ["mysqld"]
+
+Oben wurde schon angedeutet, dass mit ``CMD`` das Standardkommando definieren kann, dass beim Start des Images aufgeführt wird. Oft ist es so, dass man beim Start sehr grundlegende Initalisierungen vornehmen will. Mit dem ``ENTRYPOINT`` kann man ein Skript oder Programm definieren, welches noch vor dem ``CMD`` ausgeführt wird. Das ``CMD`` selbst ist dann nur noch ein Parameter des ``ENTRYPOINT`-Skripts. Das Skript kann das ``CMD`` ignorieren oder verarbeiten. Wie man diesen Mechanismus nutzt ist freigestellt.
+
+Beispiele:
+
+* MySQL: [docker-entrypoint.sh](https://github.com/docker-library/mysql/blob/master/5.7/docker-entrypoint.sh)
+* Duply Image (von mir): [entrypoint.sh](https://github.com/mcnilz/dockerfiles-develop/blob/master/duply/entrypoint.sh)
