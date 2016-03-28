@@ -246,4 +246,4 @@ Eine andere Möglichkeit sich mit MySQL zu verbinden ist, den Port im Netzwerk z
 
 ``docker ps`` zeigt uns jetzt in der Spalte Ports an, dass der Container lokal (``127.0.0.1``) unter Port ``13306`` verfügbar ist. Mit MySQL Workbench oder anderen Tools sollte jetzt die Verbindung möglich sein. (Die Zugangsdaten sind root/root.)
 
-Soll der Dienst im gesamten Netzwerk verfügbar sein, kann die IP-Adresse weggelassen oder ``0.0.0.0`` angegeben werden: ``--publish "0.0.0.0:13306:3306"``, ``- "13306:3306"``. Wird die Portnummer nicht angegeben wird ein zufälliger freier Port geöffnet.
+Soll der Dienst im gesamten Netzwerk verfügbar sein, kann die IP-Adresse weggelassen oder ``0.0.0.0`` angegeben werden: ``--publish "0.0.0.0:13306:3306"``, ``-p 13306:3306``. Wird die Portnummer nicht angegeben wird ein zufälliger freier Port geöffnet.
