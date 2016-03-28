@@ -63,9 +63,9 @@ Ein Beispiel (Dockerfile):
     ENV PATH /usr/local/sbin:/usr/local/bin:/usr/sbin:/usr/bin:/sbin:/bin:/usr/games
     CMD banner `cat /readme.txt` | lolcat
 
-Das neue Image baut auf dem Image ``debian:jessie`` auf. Es wird lolcat und sysvbanner installiert, die Datei ``readme.txt`` in das Rootverzeichnis kopiert und die Umgebungsvariable ``PATH``gesetzt. Außerdem wird mit ``CMD`` definiert welcher Befehl per default ausgeführt wird, wenn beim Start nichts weiter angegeben wird.
+Das neue Image baut auf dem Image ``debian:jessie`` auf. Es wird ``lolcat`` und ``sysvbanner`` installiert, die Datei ``readme.txt`` in das Rootverzeichnis kopiert und die Umgebungsvariable ``PATH``gesetzt. Außerdem wird mit ``CMD`` definiert welcher Befehl per default ausgeführt wird, wenn beim Start nichts weiter angegeben wird.
 
-Liegt das Dockerfile und eine readme.txt im aktuellen Verzeichnis su kann der Build mit folgendem Befehl angestoßen werden.
+Liegt das Dockerfile und eine ``readme.txt`` im aktuellen Verzeichnis so kann der Build mit folgendem Befehl angestoßen werden.
 
     docker build --force-rm --tag demo1 .
 
