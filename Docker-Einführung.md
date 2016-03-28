@@ -65,7 +65,7 @@ Ein Beispiel (Dockerfile):
 
 Das neue Image baut auf dem Image ``debian:jessie`` auf. Es wird ``lolcat`` und ``sysvbanner`` installiert, die Datei ``readme.txt`` in das Rootverzeichnis kopiert und die Umgebungsvariable ``PATH``gesetzt. Außerdem wird mit ``CMD`` definiert welcher Befehl per default ausgeführt wird, wenn beim Start nichts weiter angegeben wird.
 
-Liegt das Dockerfile und eine ``readme.txt`` im aktuellen Verzeichnis so kann der Build mit folgendem Befehl angestoßen werden.
+Liegt das ``Dockerfile`` und eine ``readme.txt`` im aktuellen Verzeichnis so kann der Build mit folgendem Befehl angestoßen werden.
 
     docker build --force-rm --tag demo1 .
 
@@ -143,7 +143,7 @@ Nocheinmal das Beispiel von oben:
 
     docker run --rm demo1
 
-Das Image ``demo1`` wird ausgeführt. Da kein Deamon-Prozess gestartet wird, beendet sich der Container nach der Ausgabe durch ``lolcat``. ``--rm`` sorgt dafür, dass der Container gleich wieder inklusive des "Zusatzlayers" gelöscht wird. Die Ausgabe ist nicht farbig, weil ``lolcat`` kein pseudo-TTY vorfindet. Mit dem Parameter ``--tty`` (``-t``) können wir das aber bereitstellen:
+Das Image ``demo1`` wird ausgeführt. Da kein Daemon-Prozess gestartet wird, beendet sich der Container nach der Ausgabe durch ``lolcat``. ``--rm`` sorgt dafür, dass der Container gleich wieder inklusive des "Zusatzlayers" gelöscht wird. Die Ausgabe ist nicht farbig, weil ``lolcat`` kein pseudo-TTY vorfindet. Mit dem Parameter ``--tty`` (``-t``) können wir das aber bereitstellen:
 
     docker run --tty --rm demo1
 
