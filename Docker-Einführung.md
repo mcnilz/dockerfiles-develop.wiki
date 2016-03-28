@@ -223,4 +223,8 @@ Die Auflistung der laufenden Container
     b36e60015e04        mysql:5.7        ...      3306/tcp        demo-mysql
     ...                 ...              ...      ...             ...
 
-zeigt uns in der Spalte ``PORTS`` dass MySQL auf dem TCP-Port 3306 lauscht.
+zeigt uns in der Spalte ``PORTS`` dass MySQL auf dem TCP-Port 3306 lauscht. Eine Möglichkeit des Zugriffs ist, andere Container daran zu linken:
+
+    docker run --rm --link demo-mysql:mysql mysql:5.7 \
+        bash -c "echo 'show databases \\G' | mysql -h mysql -u root -p\${MYSQL_ENV_MYSQL_ROOT_PASSWORD}"
+
