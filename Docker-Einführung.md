@@ -212,3 +212,15 @@ Es ist sinnvoll seinen Volumes Namen zu geben, allein schon damit man den Überb
         --env "MYSQL_ROOT_PASSWORD=root" --name demo-mysql mysql:5.7
 
 Zuerst pullen wir das neueste MySQL Image, dann stoppen und löschen wir den Container. Dann starten wir das neue Image mit dem alten Volume.
+
+### Wie können wir auf MySQL zugreifen?
+
+Die Auflistung der laufenden Container
+
+    docker ps
+    
+    CONTAINER ID        IMAGE            ...      PORTS           NAMES
+    b36e60015e04        mysql:5.7        ...      3306/tcp        demo-mysql
+    ...                 ...              ...      ...             ...
+
+zeigt uns in der Spalte ``PORTS`` dass MySQL auf dem TCP-Port 3306 lauscht.
