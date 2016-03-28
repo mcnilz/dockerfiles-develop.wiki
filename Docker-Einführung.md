@@ -115,7 +115,8 @@ Auf den Buildvorgang haben ``EXPOSE``und ``VOLUME`` keine Auswirkung. Es entsteh
 
 Diese Informationen kann man von dem fertigen Image auch abfragen:
 
-    docker inspect --type image -f "Ports: {{ .ContainerConfig.ExposedPorts }} Volumes: {{ .ContainerConfig.Volumes }}" mysql
+    docker inspect --type image \
+        -f "Ports: {{ .ContainerConfig.ExposedPorts }} Volumes: {{ .ContainerConfig.Volumes }}" mysql
 
 ## Startinformationen
 
@@ -170,5 +171,10 @@ Das Image löschen wir mit
 
 Nun zum Thema "Volumes":
 
-    docker run --rm --volume "$PWD:/workdir" --workdir /workdir debian:jessie \
-        /bin/bash -c "echo Hello World > foobar.txt"
+    docker run --rm --volume "$PWD:/workdir" debian:jessie \
+        /bin/bash -c "echo Hello World >> /workdir/foobar.txt"
+
+Mit ``--volume "$PWD:/workdir"`` mounten wir das aktuelle lokale Verzeichnis in den Container als Verzeichnis ``/workdir``. Wir starten ein ``debian:jessie`` Image und benutzten die ``bash`` um in die Datei ``/workdir/foobar.txt`` zu schreiben. Nach Ausführung liegt die Datei im Verzeichnis und gehört dem User ``root``, da per default alle Prozesse als root gestartet werden.
+
+Mit Volumes haben wir also die Möglichkeit Daten in einen Container einzublenden und über die Laufzeit das Containers hinaus persistent zu halten. Ein wichtiger Aspekt, den man jetzt noch nicht erkennt, ist die Performance. Schreiboperationen in Verzeichnisse, die als Volume gemountet sind erfolgen ungebremst. Im Gegensatz dazu sind Schreiboperationen in alle anderen Verzeichnis - also dem Layer des Containers - bedingt durch das [Copy on write das storage drivers](https://docs.docker.com/engine/userguide/storagedriver/imagesandcontainers/) langsam.
+Viel IO außerhalb von Volumes ist besonders im Produktiveinsatz ein Fehler - da Ressourcenverschwendung. Der Buildprozess von Docker Images ist darum auch sehr IO intensiv. Läuft dieser auf einem Produktivserver sollte man darauf ein Auge haben. Belastet es den Server zu stark kann man mit Buildparametern ``--cpu-period``, ``-cpu-quota``, ``--memory`` und weiteren den Prozess zügeln. 
