@@ -150,7 +150,7 @@ Sollen Container gestartet werden bei denen Eingaben möglich sein sollen, wird 
 
     docker run --tty --interactive --rm demo1 /bin/bash
 
-Hier wird nicht ``lolcat`` ausgeführt, sondern das angegebene Kommando /bin/bash. Wir erhalten damit eine interaktive Shell. Alles was wir innerhalb dieser Shell machen geht beim Beenden verloren, da wir ``--rm`` angegeben habe.
+Hier wird nicht ``lolcat`` ausgeführt, sondern das angegebene Kommando /bin/bash. Wir erhalten damit eine interaktive Shell. Alles was wir innerhalb dieser Shell machen geht beim Beenden verloren, da wir ``--rm`` angegeben haben.
 
     docker run --tty --interactive --name demo1 demo1 /bin/bash
 
@@ -168,3 +168,7 @@ Das Image löschen wir mit
 
     docker rmi demo1
 
+Nun zum Thema "Volumes":
+
+    docker run --rm --volume "$PWD:/workdir" --workdir /workdir debian:jessie \
+        /bin/bash -c "echo Hello World > foobar.txt"
