@@ -87,11 +87,11 @@ ausgeführt werden. ``--rm`` sorgt dafür, dass der erzeugte Container nach dem 
 
 ## Layer
 
-Mit jedem Befehl im Dockerfile der Dateioperationen ausführt, wird ein Datei Layer erzeugt. Auf [imagelayers.io](https://imagelayers.io/?images=debian:jessie,php:5.6-apache) kann man sich die Layer von Images visualisieren lassen. Verlinkt sind hier die Images ``debian:jessie``und ``php:5.6-apache``. Da das PHP Image auf dem Debian Image basiert, haben Sie ein gemeinsames Layer. Gemeinsame Layer verbrauchen auch nur einmal Platz auf der Festplatte.
+Mit jedem Befehl im Dockerfile der Dateioperationen ausführt, wird ein Datei Layer erzeugt. Auf [imagelayers.io](https://imagelayers.io/?images=debian:jessie,php:5.6-apache) kann man sich die Layer von Images visualisieren lassen. Verlinkt sind hier die Images ``debian:jessie``und ``php:5.6-apache``. Da das PHP Image auf dem Debian Image basiert, haben sie ein gemeinsames Layer. Gemeinsame Layer verbrauchen auch nur einmal Platz auf der Festplatte.
 
 Mit jedem Layer vergrößert sich das Image. Es ist wichtig zu verstehen, dass man die Imagegröße nicht durch löschen von Dateien aus geerbten Layern verkleinert werden kann. Temporäre Dateien muss man immer im gleichen Arbeitsschritt aufräumen. Darum werden z.B. oben nach dem ``apt-get update``mit ``rm -r /var/lib/apt/lists/*`` die Paketlisten gleich im selben Schritt wieder gelöscht.
 
-Layer schaffen außerdem die Möglichkeit Buildschritte zu cachen. Führt man den gleichen Build zweimal hintereinander aus, so wird man feststellen, dass der zweite Build sehr schnell durchläuft. Docker erkennt, dass der Build auf dem gleichen Baseimage, Quelldateien und Buildschritten besteht. Ändert man eine Zeile im Dockerfile, so muss nur ab dieser Stelle der nächste Build ausgeführt werden, den Rest holt Docker aus dem Cache.
+Layer schaffen außerdem die Möglichkeit Buildschritte zu cachen. Führt man den gleichen Build zweimal hintereinander aus, so wird man feststellen, dass der zweite Build sehr schnell durchläuft. Docker erkennt, dass der Build auf dem gleichen Baseimage, Quelldateien und Buildschritten besteht. Ändert man eine Zeile im ``Dockerfile``, so muss nur ab dieser Stelle der nächste Build ausgeführt werden, den Rest holt Docker aus dem Cache.
 Das Wissen darum kann beim Schreiben neuer Dockerfiles viel Zeit sparen. Lang andauernde Buildschritte wie ``apt-get install ...`` lässt man möglichst am Anfang ausführen und macht Änderungen erst danach. Dateien kopiert man erst in das Image vor den Schritten von denen sie benötigt werden.
 
 TODO Beispiel
@@ -100,11 +100,11 @@ TODO Beispiel
 
 Schnittstellen zur Außenwelt sind in erste Linie das Netzwerk und das Filesystem.
 
-Soll im Image ein Server laufen, so kann man im ``Dockerfile`` mit dem ``EXPOSE`` Befehl einen oder mehrere Ports angeben auf dem der Dienst lauscht.
+Soll im Image ein Netzwerkserver laufen, so kann man im ``Dockerfile`` mit dem ``EXPOSE`` Befehl einen oder mehrere Ports angeben auf dem der Dienst lauscht.
 
 Benötigt der Dienst Zugriff auf das Dateisystem um Daten persistent zu halten, so sollten die benötigten Verzeichnisse "Volumes" werden. Mit dem ``VOLUME`` Befehl im ``Dockerfile`` kann dies erreicht werden.
 
-Ein Beispiel für ``EXPOSE``und ``VOLUME`` sieht man im Dockerfile des offiziellen MySQL auf [github:mysql:5.7/Dockerfile](https://github.com/docker-library/mysql/blob/master/5.7/Dockerfile)
+Ein Beispiel für ``EXPOSE``und ``VOLUME`` sieht man im ``Dockerfile`` des offiziellen MySQL auf [github:mysql:5.7/Dockerfile](https://github.com/docker-library/mysql/blob/master/5.7/Dockerfile)
 
     EXPOSE 3306
     VOLUME /var/lib/mysql
@@ -116,7 +116,7 @@ Auf den Buildvorgang haben ``EXPOSE``und ``VOLUME`` keine Auswirkung. Es entsteh
 Diese Informationen kann man von dem fertigen Image auch abfragen:
 
     docker inspect --type image \
-        -f "Ports: {{ .ContainerConfig.ExposedPorts }} Volumes: {{ .ContainerConfig.Volumes }}" mysql
+        -f "Ports: {{json .ContainerConfig.ExposedPorts }} Volumes: {{json .ContainerConfig.Volumes }}" mysql
 
 ## Startinformationen
 
@@ -126,7 +126,7 @@ Vielleicht hast du im MySQL ``Dockerfile`` auch schon den neuen Befehl ``ENTRYPO
     ENTRYPOINT ["/entrypoint.sh"]
     CMD ["mysqld"]
 
-Oben wurde schon angedeutet, dass mit ``CMD`` das Standardkommando definieren kann, dass beim Start des Images aufgeführt wird. Oft ist es so, dass man beim Start sehr grundlegende Initalisierungen vornehmen will. Mit dem ``ENTRYPOINT`` kann man ein Skript oder Programm definieren, welches noch vor dem ``CMD`` ausgeführt wird. Das ``CMD`` selbst ist dann nur noch ein Parameter des ``ENTRYPOINT``-Skripts. Das Skript kann das ``CMD`` ignorieren oder verarbeiten. Wie man diesen Mechanismus nutzt ist freigestellt.
+Oben wurde schon angedeutet, dass mit ``CMD`` das Standardkommando definieren werden kann, das beim Start des Images ausgeführt wird. Oft ist es so, dass man beim Start sehr grundlegende Initalisierungen vornehmen will. Mit dem ``ENTRYPOINT`` kann man ein Skript oder Programm definieren, welches noch vor dem ``CMD`` ausgeführt wird. Das ``CMD`` selbst ist dann nur noch ein Parameter des ``ENTRYPOINT``-Skripts. Das Skript kann das ``CMD`` ignorieren oder verarbeiten. Wie man diesen Mechanismus nutzt ist freigestellt.
 
 Beispiele:
 
@@ -151,7 +151,7 @@ Sollen Container gestartet werden bei denen Eingaben möglich sein sollen, wird 
 
     docker run --tty --interactive --rm demo1 /bin/bash
 
-Hier wird nicht ``lolcat`` ausgeführt, sondern das angegebene Kommando /bin/bash. Wir erhalten damit eine interaktive Shell. Alles was wir innerhalb dieser Shell machen geht beim Beenden verloren, da wir ``--rm`` angegeben haben.
+Hier wird nicht ``lolcat`` ausgeführt, sondern das angegebene Kommando ``/bin/bash``. Wir erhalten damit eine interaktive Shell. Alles was wir innerhalb dieser Shell machen geht beim Beenden verloren, da wir ``--rm`` angegeben haben.
 
     docker run --tty --interactive --name demo1 demo1 /bin/bash
 
