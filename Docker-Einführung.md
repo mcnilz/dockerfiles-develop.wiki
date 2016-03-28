@@ -196,3 +196,19 @@ Unter ``/var/lib/docker/volumes/`` wird automatisch ein Verzeichnis dafür angel
     docker rm demo-mysql
     docker volume rm $VOLUME
 
+Beginnt der erste Teil des Volume Parameters nicht mit einem ``/`` so wird Docker unter ``/var/lib/docker/volumes/`` ein neues Volume anlegen oder wiederverwenden, wenn es schon existiert:
+
+    docker run --detach --volume "demo-mysql-data:/var/lib/mysql" \
+        --env "MYSQL_ROOT_PASSWORD=root" --name demo-mysql mysql:5.7
+
+    docker inspect -f "{{json .Mounts }}" demo-mysql
+
+Es ist sinnvoll seinen Volumes Namen zu geben, allein schon damit man den Überblick behält. Außerdem vereinfacht es den Umgang mit Containern. Angenommen es gab ein Update von MySQL, so kann der bestehende Container bedenkenlos gelöscht werden, da alle Daten sicher im Volume sind. Ein Update mit einer kurzen Downtime des MySQL könnte so aussehen:
+
+    docker pull mysql:5.7 && \
+    docker stop demo-mysql && \
+    docker rm demo-mysql && \
+    docker run --detach --volume "demo-mysql-data:/var/lib/mysql" \
+        --env "MYSQL_ROOT_PASSWORD=root" --name demo-mysql mysql:5.7
+
+Zuerst pullen wir das neueste MySQL Image, dann stoppen und löschen wir den Container. Dann starten wir das neue Image mit dem alten Volume.
