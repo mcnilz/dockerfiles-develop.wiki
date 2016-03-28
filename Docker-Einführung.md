@@ -181,8 +181,18 @@ Mit Volumes haben wir also die Möglichkeit Daten in einen Container einzublende
 Ein wichtiger Aspekt, den man jetzt noch nicht erkennt, ist die Performance. Schreiboperationen in Verzeichnisse, die als Volume gemountet sind erfolgen ungebremst. Im Gegensatz dazu sind Schreiboperationen in alle anderen Verzeichnisse - also dem Layer des Containers - bedingt durch das [Copy on write des storage drivers](https://docs.docker.com/engine/userguide/storagedriver/imagesandcontainers/) langsam.
 Viel IO außerhalb von Volumes ist besonders im Produktiveinsatz ein Fehler - da Ressourcenverschwendung. Der Buildprozess von Docker Images ist darum auch sehr IO intensiv. Läuft dieser auf einem Produktivserver sollte man darauf ein Auge haben. Belastet es den Server zu stark kann man mit Buildparametern ``--cpu-period``, ``-cpu-quota``, ``--memory`` und weiteren den Prozess zügeln. 
 
-Oben haben wir das Schlüsselwort ``VOLUME`` auch schon im ``[Dockerfile](https://github.com/docker-library/mysql/blob/master/5.7/Dockerfile)`` von MySQL gesehen. Starten wir MySQL mit:
+Oben haben wir das Schlüsselwort ``VOLUME`` auch schon im [``Dockerfile``](https://github.com/docker-library/mysql/blob/master/5.7/Dockerfile) von MySQL gesehen. Starten wir MySQL als im Hintergrund laufenden Daemon mit:
 
-    docker run --rm --name demo-mysql --daemon mysql:5.7
+    docker run --detach --env "MYSQL_ROOT_PASSWORD=root" --name demo-mysql mysql:5.7
 
-So wird das Verzeichnis ``/var/lib/mysql`` automatisch zum Volume, obwohl wir hier den ``--volume`` Parameter weggelassen haben.
+So wird das Verzeichnis ``/var/lib/mysql`` automatisch zum Volume, obwohl wir hier den ``--volume`` Parameter weggelassen haben. Mit ``docker inspect`` können wir dies überprüfen:
+
+    docker inspect -f "{{json .Mounts }}" demo-mysql
+
+Unter ``/var/lib/docker/volumes/`` wird automatisch ein Verzeichnis dafür angelegt. Wollen wir nicht dass der Name des Volumes ein zufällig generierter Name ist, müssen wir doch den ``--volume`` Parameter angeben. Wir löschen den Container und das Volume wieder:
+
+    docker stop demo-mysql
+    VOLUME=$(docker inspect -f '{{(index .Mounts 0).Name}}' demo-mysql)
+    docker rm demo-mysql
+    docker volume rm $VOLUME
+
