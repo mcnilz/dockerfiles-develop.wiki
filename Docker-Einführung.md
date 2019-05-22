@@ -8,7 +8,7 @@ TODO: VM vs Prozesse
 
 Skript von [https://get.docker.com/](https://get.docker.com/) ausführen:
 
-    curl -sSL https://get.docker.com/ | sh
+    curl -fsSL https://get.docker.com/ | sh
 
 Docker wird über den Paketmanager deiner Distribution installiert und als Dienst eingerichtet. Den Hinweis des Skripts sich der Docker-Gruppe hinzuzufügen sollte man befolgen.
 
@@ -31,23 +31,23 @@ Anschließend
 
 ausführen und neustarten. Die Funktion ist oft nicht per Default aktiviert, weil sie ein wenig Performance kostet.
 
-Docker läuft als Daemon. Als Schnittstelle dient das Unix Socket ``/var/run/docker.sock``. Es kann aber auch zusätzlich TCP mit TLS konfiguriert werden. Dies wird benötigt, wenn man auf Docker remote zugreifen möchte. Als Client dient das gleiche Go Binary wie für den Server.
+Docker läuft als Daemon. Als Schnittstelle dient das Unix Socket ``/var/run/docker.sock``. Es kann aber auch zusätzlich TCP mit TLS konfiguriert werden. Dies wird benötigt, wenn man auf Docker remote zugreifen möchte. ~~Als Client dient das gleiche Go Binary wie für den Server.~~
 
 ## Images
 
 Um Docker nutzen zu können, benötigt man Images, die man ausführen kann. Entweder zieht man sich fertige Images aus dem Internet oder erzeugt selbst welche. Die Hauptquelle für Images ist [hub.docker.com](https://hub.docker.com/explore/). Diese Registry ist in Docker vorkonfiguriert. Ein einfaches
 
-    docker pull debian:jessie
+    docker pull debian:stretch-slim
 
-zieht das neueste [Debian Jessie Image](https://hub.docker.com/_/debian/) von Docker Hub auf deinen Rechner oder Server. Mit
+zieht das neueste [Debian Stretch Image](https://hub.docker.com/_/debian/) von Docker Hub auf deinen Rechner oder Server. Mit
 
     docker images
 
 kann man alle verfügbaren Images auflisten.
 
-Das ``debian:jessie`` Image könnte man jetzt schon mit
+Das ``debian:stretch-slim`` Image könnte man jetzt schon mit
 
-    docker run --rm -ti debian:jessie /bin/bash
+    docker run --rm -ti debian:stretch-slim /bin/bash
 
 ausführen und eine Shell öffnen. Aber dazu später mehr. Jetzt geht es erstmal darum wie man eigene Images erzeugt.
 
@@ -57,13 +57,13 @@ In der Regel werden Images skriptgesteuert durch ein "``Dockerfile``" erzeugt.
 
 Ein Beispiel (Dockerfile):
 
-    FROM debian:jessie
+    FROM debian:stretch-slim
     RUN apt-get update && apt-get install -y lolcat sysvbanner && rm -r /var/lib/apt/lists/*
     COPY readme.txt /
     ENV PATH /usr/local/sbin:/usr/local/bin:/usr/sbin:/usr/bin:/sbin:/bin:/usr/games
     CMD banner `cat /readme.txt` | lolcat
 
-Das neue Image baut auf dem Image ``debian:jessie`` auf. Es wird ``lolcat`` und ``sysvbanner`` installiert, die Datei ``readme.txt`` in das Rootverzeichnis kopiert und die Umgebungsvariable ``PATH``gesetzt. Außerdem wird mit ``CMD`` definiert welcher Befehl per default ausgeführt wird, wenn beim Start nichts weiter angegeben wird.
+Das neue Image baut auf dem Image ``debian:stretch-slim`` auf. Es wird ``lolcat`` und ``sysvbanner`` installiert, die Datei ``readme.txt`` in das Rootverzeichnis kopiert und die Umgebungsvariable ``PATH`` gesetzt. Außerdem wird mit ``CMD`` definiert welcher Befehl per default ausgeführt wird, wenn beim Start nichts weiter angegeben wird.
 
 Liegt das ``Dockerfile`` und eine ``readme.txt`` im aktuellen Verzeichnis so kann der Build mit folgendem Befehl angestoßen werden.
 
@@ -87,7 +87,17 @@ ausgeführt werden. ``--rm`` sorgt dafür, dass der erzeugte Container nach dem 
 
 ## Layer
 
-Mit jedem Befehl im Dockerfile der Dateioperationen ausführt, wird ein Datei Layer erzeugt. Auf [imagelayers.io](https://imagelayers.io/?images=debian:jessie,php:5.6-apache) kann man sich die Layer von Images visualisieren lassen. Verlinkt sind hier die Images ``debian:jessie``und ``php:5.6-apache``. Da das PHP Image auf dem Debian Image basiert, haben sie ein gemeinsames Layer. Gemeinsame Layer verbrauchen auch nur einmal Platz auf der Festplatte.
+Mit jedem Befehl im Dockerfile der Dateioperationen ausführt, wird ein Datei Layer erzeugt.
+
+Mit dive kann man sich die Layer von Images ansehen:
+
+```bash
+docker run --rm -it \
+    -v /var/run/docker.sock:/var/run/docker.sock \
+    wagoodman/dive:latest php:7.3-apache
+```
+
+Da das PHP Image auf dem Debian Image basiert, haben sie ein gemeinsames Layer. Gemeinsame Layer verbrauchen auch nur einmal Platz auf der Festplatte.
 
 Mit jedem Layer vergrößert sich das Image. Es ist wichtig zu verstehen, dass man die Imagegröße nicht durch löschen von Dateien aus geerbten Layern verkleinert werden kann. Temporäre Dateien muss man immer im gleichen Arbeitsschritt aufräumen. Darum werden z.B. oben nach dem ``apt-get update``mit ``rm -r /var/lib/apt/lists/*`` die Paketlisten gleich im selben Schritt wieder gelöscht.
 
@@ -122,8 +132,8 @@ Diese Informationen kann man von dem fertigen Image auch abfragen:
 
 Vielleicht hast du im MySQL ``Dockerfile`` auch schon den neuen Befehl ``ENTRYPOINT`` gesehen:
 
-    COPY docker-entrypoint.sh /entrypoint.sh
-    ENTRYPOINT ["/entrypoint.sh"]
+    COPY docker-entrypoint.sh /usr/local/bin/
+    ENTRYPOINT ["docker-entrypoint.sh"]
     CMD ["mysqld"]
 
 Oben wurde schon angedeutet, dass mit ``CMD`` das Standardkommando definieren werden kann, das beim Start des Images ausgeführt wird. Oft ist es so, dass man beim Start sehr grundlegende Initalisierungen vornehmen will. Mit dem ``ENTRYPOINT`` kann man ein Skript oder Programm definieren, welches noch vor dem ``CMD`` ausgeführt wird. Das ``CMD`` selbst ist dann nur noch ein Parameter des ``ENTRYPOINT``-Skripts. Das Skript kann das ``CMD`` ignorieren oder verarbeiten. Wie man diesen Mechanismus nutzt ist freigestellt.
@@ -131,7 +141,7 @@ Oben wurde schon angedeutet, dass mit ``CMD`` das Standardkommando definieren we
 Beispiele:
 
 * MySQL: [docker-entrypoint.sh](https://github.com/docker-library/mysql/blob/master/5.7/docker-entrypoint.sh)
-* Duply Image (von mir): [entrypoint.sh](https://github.com/mcnilz/dockerfiles-develop/blob/master/duply/entrypoint.sh)
+* TODO
 
 # Container
 
@@ -171,15 +181,15 @@ Das Image löschen wir mit
 
 Nun zum Thema **Volumes**:
 
-    docker run --rm --volume "$PWD:/workdir" debian:jessie \
+    docker run --rm --volume "$PWD:/workdir" debian:stretch-slim \
         /bin/bash -c "echo Hello World >> /workdir/foobar.txt"
 
-Mit ``--volume "$PWD:/workdir"`` mounten wir das aktuelle lokale Verzeichnis in den Container als Verzeichnis ``/workdir``. Wir starten ein ``debian:jessie`` Image und benutzten die ``bash`` um in die Datei ``/workdir/foobar.txt`` zu schreiben. Nach Ausführung liegt die Datei im Verzeichnis und gehört dem User ``root``, da per default alle Prozesse als root gestartet werden.
+Mit ``--volume "$PWD:/workdir"`` mounten wir das aktuelle lokale Verzeichnis in den Container als Verzeichnis ``/workdir``. Wir starten ein ``debian:stretch-slim`` Image und benutzten die ``bash`` um in die Datei ``/workdir/foobar.txt`` zu schreiben. Nach Ausführung liegt die Datei im Verzeichnis und gehört dem User ``root``, da per default alle Prozesse als root gestartet werden.
 
-Mit Volumes haben wir also die Möglichkeit Daten in einen Container einzublenden und über die Laufzeit das Containers hinaus persistent zu halten. 
+Mit Volumes haben wir also die Möglichkeit Daten in einen Container einzublenden und über die Laufzeit das Containers hinaus persistent zu halten.
 
-Ein wichtiger Aspekt, den man jetzt noch nicht erkennt, ist die Performance. Schreiboperationen in Verzeichnisse, die als Volume gemountet sind erfolgen ungebremst. Im Gegensatz dazu sind Schreiboperationen in alle anderen Verzeichnisse - also dem Layer des Containers - bedingt durch das [Copy on write des storage drivers](https://docs.docker.com/engine/userguide/storagedriver/imagesandcontainers/) langsam.
-Viel IO außerhalb von Volumes ist besonders im Produktiveinsatz ein Fehler - da Ressourcenverschwendung. Der Buildprozess von Docker Images ist darum auch sehr IO intensiv. Läuft dieser auf einem Produktivserver sollte man darauf ein Auge haben. Belastet es den Server zu stark kann man mit Buildparametern ``--cpu-period``, ``-cpu-quota``, ``--memory`` und weiteren den Prozess zügeln. 
+Ein wichtiger Aspekt, den man jetzt noch nicht erkennt, ist die Performance. Schreiboperationen in Verzeichnisse, die als Volume gemountet sind erfolgen ungebremst. Im Gegensatz dazu sind Schreiboperationen in alle anderen Verzeichnisse - also dem Layer des Containers - bedingt durch das [Copy on write des storage drivers](https://docs.docker.com/storage/storagedriver/) langsam.
+Viel IO außerhalb von Volumes ist besonders im Produktiveinsatz ein Fehler - da Ressourcenverschwendung. Der Buildprozess von Docker Images ist darum auch sehr IO intensiv. Läuft dieser auf einem Produktivserver sollte man darauf ein Auge haben. Belastet es den Server zu stark kann man mit Buildparametern ``--cpu-period``, ``-cpu-quota``, ``--memory`` und weiteren den Prozess zügeln.
 
 Oben haben wir das Schlüsselwort ``VOLUME`` auch schon im [``Dockerfile``](https://github.com/docker-library/mysql/blob/master/5.7/Dockerfile) von MySQL gesehen. Starten wir MySQL als im Hintergrund laufenden Daemon mit:
 
@@ -218,7 +228,7 @@ Zuerst pullen wir das neueste MySQL Image, dann stoppen und löschen wir den Con
 Die Auflistung der laufenden Container
 
     docker ps
-    
+
     CONTAINER ID        IMAGE            ...      PORTS           NAMES
     b36e60015e04        mysql:5.7        ...      3306/tcp        demo-mysql
     ...                 ...              ...      ...             ...
@@ -228,7 +238,10 @@ zeigt uns in der Spalte ``PORTS`` dass MySQL auf dem TCP-Port 3306 lauscht. Eine
     docker run --rm --link demo-mysql:mysql mysql:5.7 \
         bash -c "echo 'show databases \\G' | mysql -h mysql -u root -p\${MYSQL_ENV_MYSQL_ROOT_PASSWORD}"
 
-Wir starten ein MySQL Image, lassen es aber nicht als Server laufen, sondern übergeben ein Kommando, das wir ausführen wollen. Mit dem Parameter ``--link demo-mysql:mysql`` sagen wir Docker, dass der Container ``demo-mysql`` über das Netzwerk durch den Hostnamen ``mysql`` verfügbar sein soll. Als Beispiel führen wir hier den MySQL Client aus und listen alle Datenbanken auf. Eine Besonderheit ist die Benutzung der Umgebungsvariable ``${MYSQL_ENV_MYSQL_ROOT_PASSWORD}``. Beim Start des MySQL Containers ``demo-mysql`` haben wir mit ``--env "MYSQL_ROOT_PASSWORD=root"`` dem Container als Umgebungsvariable das root Passwort mitgegeben. Bei der Verwendung von ``--link`` werden diese Variablen automatisch übergeben. (Namenskonvention: ``[HOSTNAME]_ENV_[VARIABLE]``) Stehen in den Umgebungsvariablen sicherheitskritische Daten ist das zu beachten.
+
+(Achtung: Absatz veraltet!) Wir starten ein MySQL Image, lassen es aber nicht als Server laufen, sondern übergeben ein Kommando, das wir ausführen wollen. Mit dem Parameter ``--link demo-mysql:mysql`` sagen wir Docker, dass der Container ``demo-mysql`` über das Netzwerk durch den Hostnamen ``mysql`` verfügbar sein soll. Als Beispiel führen wir hier den MySQL Client aus und listen alle Datenbanken auf. Eine Besonderheit ist die Benutzung der Umgebungsvariable ``${MYSQL_ENV_MYSQL_ROOT_PASSWORD}``. Beim Start des MySQL Containers ``demo-mysql`` haben wir mit ``--env "MYSQL_ROOT_PASSWORD=root"`` dem Container als Umgebungsvariable das root Passwort mitgegeben. Bei der Verwendung von ``--link`` werden diese Variablen automatisch übergeben. (Namenskonvention: ``[HOSTNAME]_ENV_[VARIABLE]``) Stehen in den Umgebungsvariablen sicherheitskritische Daten ist das zu beachten.
+
+TODO: docker network
 
 Eine andere Möglichkeit sich mit MySQL zu verbinden ist, den Port im Netzwerk zu öffnen. Dazu muss man beim Start den ``--publish`` (``-p``) Parameter angeben. Wir löschen und starten den Container neu:
 
@@ -237,9 +250,9 @@ Eine andere Möglichkeit sich mit MySQL zu verbinden ist, den Port im Netzwerk z
     docker run --publish "127.0.0.1:13306:3306" \
         --detach --volume "demo-mysql-data:/var/lib/mysql" \
         --env "MYSQL_ROOT_PASSWORD=root" --name demo-mysql mysql:5.7
-    
+
     docker ps
-    
+
     CONTAINER ID        IMAGE            ...      PORTS                          NAMES
     b4027074848d        mysql:5.7        ...      127.0.0.1:13306->3306/tcp      demo-mysql
     ...                 ...              ...      ...                            ...
