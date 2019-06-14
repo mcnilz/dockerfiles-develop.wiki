@@ -238,10 +238,25 @@ zeigt uns in der Spalte ``PORTS`` dass MySQL auf dem TCP-Port 3306 lauscht. Eine
     docker run --rm --link demo-mysql:mysql mysql:5.7 \
         bash -c "echo 'show databases \\G' | mysql -h mysql -u root -p\${MYSQL_ENV_MYSQL_ROOT_PASSWORD}"
 
-
 (Achtung: Absatz veraltet!) Wir starten ein MySQL Image, lassen es aber nicht als Server laufen, sondern übergeben ein Kommando, das wir ausführen wollen. Mit dem Parameter ``--link demo-mysql:mysql`` sagen wir Docker, dass der Container ``demo-mysql`` über das Netzwerk durch den Hostnamen ``mysql`` verfügbar sein soll. Als Beispiel führen wir hier den MySQL Client aus und listen alle Datenbanken auf. Eine Besonderheit ist die Benutzung der Umgebungsvariable ``${MYSQL_ENV_MYSQL_ROOT_PASSWORD}``. Beim Start des MySQL Containers ``demo-mysql`` haben wir mit ``--env "MYSQL_ROOT_PASSWORD=root"`` dem Container als Umgebungsvariable das root Passwort mitgegeben. Bei der Verwendung von ``--link`` werden diese Variablen automatisch übergeben. (Namenskonvention: ``[HOSTNAME]_ENV_[VARIABLE]``) Stehen in den Umgebungsvariablen sicherheitskritische Daten ist das zu beachten.
 
-TODO: docker network
+Besser ist es Container über Netzwerke zu verbinden:
+
+    # Netzwerk erzeugen
+    docker network create demo-mysql
+    docker network ls
+
+    # mysql container neu erzeugen und mit Netzwerk verbinden
+    docker stop demo-mysql
+    docker rm demo-mysql
+    docker run --detach --volume "demo-mysql-data:/var/lib/mysql" \
+        --network=demo-mysql \
+        --name demo-mysql mysql:8.0 mysqld --default-authentication-plugin=mysql_native_password
+
+    # Verbinden mit einem anderen Container
+    docker run --rm -ti --network=demo-mysql mysql:8.0 mysql -h demo-mysql -u root -proot
+
+Spätestens hier setzt man Tools wie docker-compose ein um das Container Setup zu verwalten. Dazu mehr in weiterführenden Vorträgen.
 
 Eine andere Möglichkeit sich mit MySQL zu verbinden ist, den Port im Netzwerk zu öffnen. Dazu muss man beim Start den ``--publish`` (``-p``) Parameter angeben. Wir löschen und starten den Container neu:
 
