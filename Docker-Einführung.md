@@ -58,7 +58,8 @@ In der Regel werden Images skriptgesteuert durch ein "``Dockerfile``" erzeugt.
 Ein Beispiel (Dockerfile):
 
     FROM debian:stretch-slim
-    RUN apt-get update && apt-get install -y lolcat sysvbanner && rm -r /var/lib/apt/lists/*
+    RUN apt-get update && apt-get install -y lolcat sysvbanner && \
+        rm -r /var/lib/apt/lists/*
     COPY readme.txt /
     ENV PATH /usr/local/sbin:/usr/local/bin:/usr/sbin:/usr/bin:/sbin:/bin:/usr/games
     CMD banner `cat /readme.txt` | lolcat
@@ -126,7 +127,8 @@ Auf den Buildvorgang haben ``EXPOSE``und ``VOLUME`` keine Auswirkung. Es entsteh
 Diese Informationen kann man von dem fertigen Image auch abfragen:
 
     docker inspect --type image \
-        -f "Ports: {{json .ContainerConfig.ExposedPorts }} Volumes: {{json .ContainerConfig.Volumes }}" mysql:5.7
+        -f "Ports: {{json .ContainerConfig.ExposedPorts }} 
+            Volumes: {{json .ContainerConfig.Volumes }}" mysql:5.7
 
 ## Startinformationen
 
@@ -219,7 +221,8 @@ Es ist sinnvoll seinen Volumes Namen zu geben, allein schon damit man den Überb
     docker stop demo-mysql && \
     docker rm demo-mysql && \
     docker run --detach --volume "demo-mysql-data:/var/lib/mysql" \
-        --name demo-mysql mysql:8.0 mysqld --default-authentication-plugin=mysql_native_password
+        --name demo-mysql mysql:8.0 \
+        mysqld --default-authentication-plugin=mysql_native_password
 
 Zuerst pullen wir das neueste MySQL Image, dann stoppen und löschen wir den Container. Dann starten wir das neue Image mit dem alten Volume.
 
@@ -251,7 +254,8 @@ Besser ist es Container über Netzwerke zu verbinden:
     docker rm demo-mysql
     docker run --detach --volume "demo-mysql-data:/var/lib/mysql" \
         --network=demo-mysql \
-        --name demo-mysql mysql:8.0 mysqld --default-authentication-plugin=mysql_native_password
+        --name demo-mysql mysql:8.0 \
+        mysqld --default-authentication-plugin=mysql_native_password
 
     # Verbinden mit einem anderen Container
     docker run --rm -ti --network=demo-mysql mysql:8.0 mysql -h demo-mysql -u root -proot
@@ -264,13 +268,14 @@ Eine andere Möglichkeit sich mit MySQL zu verbinden ist, den Port im Netzwerk z
     docker rm demo-mysql && \
     docker run --publish "127.0.0.1:13306:3306" \
         --detach --volume "demo-mysql-data:/var/lib/mysql" \
-        --name demo-mysql mysql:8.0 mysqld --default-authentication-plugin=mysql_native_password
+        --name demo-mysql mysql:8.0 \
+        mysqld --default-authentication-plugin=mysql_native_password
 
     docker ps
 
-    CONTAINER ID        IMAGE            ...      PORTS                          NAMES
-    b4027074848d        mysql:8.0        ...      127.0.0.1:13306->3306/tcp      demo-mysql
-    ...                 ...              ...      ...                            ...
+    CONTAINER ID     IMAGE          ...     PORTS                          NAMES
+    b4027074848d     mysql:8.0      ...     127.0.0.1:13306->3306/tcp      demo-mysql
+    ...              ...            ...     ...                            ...
 
 ``docker ps`` zeigt uns jetzt in der Spalte Ports an, dass der Container lokal (``127.0.0.1``) unter Port ``13306`` verfügbar ist. Mit MySQL Workbench oder anderen Tools sollte jetzt die Verbindung möglich sein. (Die Zugangsdaten sind root/root.)
 
