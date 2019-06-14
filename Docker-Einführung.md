@@ -126,7 +126,7 @@ Auf den Buildvorgang haben ``EXPOSE``und ``VOLUME`` keine Auswirkung. Es entsteh
 Diese Informationen kann man von dem fertigen Image auch abfragen:
 
     docker inspect --type image \
-        -f "Ports: {{json .ContainerConfig.ExposedPorts }} Volumes: {{json .ContainerConfig.Volumes }}" mysql
+        -f "Ports: {{json .ContainerConfig.ExposedPorts }} Volumes: {{json .ContainerConfig.Volumes }}" mysql:5.7
 
 ## Startinformationen
 
@@ -215,11 +215,11 @@ Beginnt der erste Teil des Volume Parameters nicht mit einem ``/`` so wird Docke
 
 Es ist sinnvoll seinen Volumes Namen zu geben, allein schon damit man den Überblick behält. Außerdem vereinfacht es den Umgang mit Containern. Angenommen es gab ein Update von MySQL, so kann der bestehende Container bedenkenlos gelöscht werden, da alle Daten sicher im Volume sind. Ein Update mit einer kurzen Downtime des MySQL könnte so aussehen:
 
-    docker pull mysql:5.7 && \
+    docker pull mysql:8.0 && \
     docker stop demo-mysql && \
     docker rm demo-mysql && \
     docker run --detach --volume "demo-mysql-data:/var/lib/mysql" \
-        --env "MYSQL_ROOT_PASSWORD=root" --name demo-mysql mysql:5.7
+        --name demo-mysql mysql:8.0 mysqld --default-authentication-plugin=mysql_native_password
 
 Zuerst pullen wir das neueste MySQL Image, dann stoppen und löschen wir den Container. Dann starten wir das neue Image mit dem alten Volume.
 
