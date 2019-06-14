@@ -230,12 +230,12 @@ Die Auflistung der laufenden Container
     docker ps
 
     CONTAINER ID        IMAGE            ...      PORTS           NAMES
-    b36e60015e04        mysql:5.7        ...      3306/tcp        demo-mysql
+    b36e60015e04        mysql:8.0        ...      3306/tcp        demo-mysql
     ...                 ...              ...      ...             ...
 
 zeigt uns in der Spalte ``PORTS`` dass MySQL auf dem TCP-Port 3306 lauscht. Eine Möglichkeit des Zugriffs ist, andere Container daran zu linken:
 
-    docker run --rm --link demo-mysql:mysql mysql:5.7 \
+    docker run --rm --link demo-mysql:mysql mysql:8.0 \
         bash -c "echo 'show databases \\G' | mysql -h mysql -u root -p\${MYSQL_ENV_MYSQL_ROOT_PASSWORD}"
 
 (Achtung: Absatz veraltet!) Wir starten ein MySQL Image, lassen es aber nicht als Server laufen, sondern übergeben ein Kommando, das wir ausführen wollen. Mit dem Parameter ``--link demo-mysql:mysql`` sagen wir Docker, dass der Container ``demo-mysql`` über das Netzwerk durch den Hostnamen ``mysql`` verfügbar sein soll. Als Beispiel führen wir hier den MySQL Client aus und listen alle Datenbanken auf. Eine Besonderheit ist die Benutzung der Umgebungsvariable ``${MYSQL_ENV_MYSQL_ROOT_PASSWORD}``. Beim Start des MySQL Containers ``demo-mysql`` haben wir mit ``--env "MYSQL_ROOT_PASSWORD=root"`` dem Container als Umgebungsvariable das root Passwort mitgegeben. Bei der Verwendung von ``--link`` werden diese Variablen automatisch übergeben. (Namenskonvention: ``[HOSTNAME]_ENV_[VARIABLE]``) Stehen in den Umgebungsvariablen sicherheitskritische Daten ist das zu beachten.
@@ -264,12 +264,12 @@ Eine andere Möglichkeit sich mit MySQL zu verbinden ist, den Port im Netzwerk z
     docker rm demo-mysql && \
     docker run --publish "127.0.0.1:13306:3306" \
         --detach --volume "demo-mysql-data:/var/lib/mysql" \
-        --env "MYSQL_ROOT_PASSWORD=root" --name demo-mysql mysql:5.7
+        --name demo-mysql mysql:8.0 mysqld --default-authentication-plugin=mysql_native_password
 
     docker ps
 
     CONTAINER ID        IMAGE            ...      PORTS                          NAMES
-    b4027074848d        mysql:5.7        ...      127.0.0.1:13306->3306/tcp      demo-mysql
+    b4027074848d        mysql:8.0        ...      127.0.0.1:13306->3306/tcp      demo-mysql
     ...                 ...              ...      ...                            ...
 
 ``docker ps`` zeigt uns jetzt in der Spalte Ports an, dass der Container lokal (``127.0.0.1``) unter Port ``13306`` verfügbar ist. Mit MySQL Workbench oder anderen Tools sollte jetzt die Verbindung möglich sein. (Die Zugangsdaten sind root/root.)
