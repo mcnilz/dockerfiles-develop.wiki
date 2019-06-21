@@ -222,6 +222,7 @@ Es ist sinnvoll seinen Volumes Namen zu geben, allein schon damit man den Überb
     docker rm demo-mysql && \
     docker run --detach --volume "demo-mysql-data:/var/lib/mysql" \
         --name demo-mysql mysql:8.0 \
+        --env "MYSQL_ROOT_PASSWORD=root" \
         mysqld --default-authentication-plugin=mysql_native_password
 
 Zuerst pullen wir das neueste MySQL Image, dann stoppen und löschen wir den Container. Dann starten wir das neue Image mit dem alten Volume.
