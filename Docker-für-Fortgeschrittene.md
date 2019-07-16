@@ -51,13 +51,14 @@ docker-compose up -d
 
 ## Die wichtigsten Kommandos
 
-- `docker-compose up -d` alle Services als Daemon starten
-- `docker-compose ps` Status aller Servies
-- `docker-compose stop ...` Container sarten
-- `docker-compose down` Stack stoppen und entfernen
-- `docker-compose run ...` einzelnen Service ausführen
-- `docker-compose exec ...` einen Prozess innerhalb eines Services ausführen<br />
-   z.B.  `docker-compose exec mysql bash -l`
+|                            |                                                  |
+| -------------------------- | ------------------------------------------------ |
+| `docker-compose up -d`     | alle Services (Stack) als Daemon starten         |
+| `docker-compose ps`        | Status aller Services                            |
+| `docker-compose stop ...`  | Container starten                                |
+| `docker-compose down`      | Stack stoppen und entfernen                      |
+| `docker-compose run ...`   | einzelnen Service ausführen                      |
+| `docker-compose exec ...`  | einen Prozess innerhalb eines Services ausführen<br />z.B.  `docker-compose exec mysql bash -l`
 
 ## docker run und docker-compose Entsprechungen
 
@@ -194,6 +195,8 @@ services:
 # .env
 MYSQL_ROOT_PASSWORD=root
 MYSQL_PASSWORD=wordpress
+USER_UID=1000
+USER_GID=1000
 ```
 
 ### [Substitutionsregeln](https://docs.docker.com/compose/compose-file/#variable-substitution)
@@ -202,3 +205,114 @@ MYSQL_PASSWORD=wordpress
 - `${VARIABLE-default}` default, wenn nicht gesetzt
 - `${VARIABLE:?err}` Fehler, wenn nicht gesetzt oder leer
 - `${VARIABLE?err}` Fehler, wenn nicht gesetzt
+
+## [Netzwerke](https://docs.docker.com/compose/networking/)
+
+```bash
+docker network list
+```
+
+```bash
+docker-compose down
+```
+
+```yaml
+# docker-compose.mysql.yml
+version: "2.4"
+
+services:
+  mysql:
+    image: ${MYSQL_IMAGE:-mysql:8.0}
+    volumes:
+      - ./mysql-data:/var/lib/mysql
+    command:
+      - "mysqld"
+      - "--default-authentication-plugin=mysql_native_password"
+    environment:
+      - "MYSQL_ROOT_PASSWORD=${MYSQL_ROOT_PASSWORD:?Bitte MYSQL_ROOT_PASSWORD setzen}"
+      - "MYSQL_USER=${MYSQL_USER:-wordpress}"
+      - "MYSQL_PASSWORD=${MYSQL_PASSWORD:?Bitte MYSQL_PASSWORD setzen}"
+      - "MYSQL_DATABASE=${MYSQL_DATABASE:-wordpress}"
+    ports:
+      - "127.0.0.1:3406:3306"
+```
+
+```bash
+docker-compose -f docker-compose.mysql.yml -p mysql up -d
+```
+
+```yaml
+# docker-compose.yml
+version: "2.4"
+
+networks:
+  mysql:
+    external:
+      name: mysql_default
+
+services:
+  wordpress:
+    image: wordpress
+    networks:
+      - mysql
+      - default
+    volumes:
+      - "./html:/var/www/html"
+      - /etc/passwd:/etc/passwd:ro
+      - /etc/group:/etc/group:ro
+    environment:
+      - "WORDPRESS_DB_HOST=mysql"
+      - "WORDPRESS_DB_USER=${MYSQL_USER:-wordpress}"
+      - "WORDPRESS_DB_PASSWORD=${MYSQL_PASSWORD:?Bitte MYSQL_PASSWORD setzen}"
+      - "WORDPRESS_DB_NAME=${MYSQL_DATABASE:-wordpress}"
+    ports:
+      - "127.0.0.1:18080:80"
+    user: "${USER_UID:?Bitte echo USER_UID=$(id -u) >> .env ausführen}:${USER_GID:?Bitte echo USER_GID=$(id -g) >> .env ausführen}"
+    sysctls:
+      - net.ipv4.ip_unprivileged_port_start=0
+```
+
+## "webvariants" dev stack
+
+- https://hub.docker.com/r/webvariants/php
+
+  Universelles Basis Image für PHP. Muss mit Umgebungsvariablen konfiguriert werden.
+
+  ```yml
+  version: "2.4"
+
+  networks:
+    mysql:
+      external:
+        name: mysql_default
+
+  services:
+    wordpress:
+      image: webvariants/php:7.3
+      networks:
+        - mysql
+        - default
+      volumes:
+        - "./html:/app"
+        - /etc/passwd:/etc/passwd:ro
+        - /etc/group:/etc/group:ro
+      environment:
+        - "PHP_IMAGE_VERSION=2"
+      ports:
+        - "127.0.0.1:18080:80"
+      user: "${USER_UID:?Bitte echo USER_UID=$(id -u) >> .env ausführen}:${USER_GID:?Bitte echo USER_GID=$(id -g) >> .env ausführen}"
+      sysctls:
+      - net.ipv4.ip_unprivileged_port_start=0
+  ```
+
+- https://github.com/mcnilz/dockerfiles-develop
+
+  vollständiger Basis Stack mit
+
+  - mysql 5.7 und 8.0
+  - nginx load balancer (automatische Konfiguration)
+  - maildev
+  - phpmyadmin
+  - portainer
+  - xhgui
+  - mkcert
