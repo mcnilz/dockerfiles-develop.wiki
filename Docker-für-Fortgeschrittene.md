@@ -55,7 +55,9 @@ docker-compose up -d
 | -------------------------- | ------------------------------------------------ |
 | `docker-compose up -d`     | alle Services (Stack) als Daemon starten         |
 | `docker-compose ps`        | Status aller Services                            |
-| `docker-compose stop ...`  | Container starten                                |
+| `docker-compose start ...` | Container starten                                |
+| `docker-compose stop ...`  | Container stoppen                                |
+| `docker-compose rm ...`    | Container entfernen                              |
 | `docker-compose down`      | Stack stoppen und entfernen                      |
 | `docker-compose run ...`   | einzelnen Service ausführen                      |
 | `docker-compose exec ...`  | einen Prozess innerhalb eines Services ausführen<br />z.B.  `docker-compose exec mysql bash -l`
