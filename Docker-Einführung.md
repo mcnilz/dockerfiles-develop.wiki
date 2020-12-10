@@ -115,7 +115,7 @@ Soll im Image ein Netzwerkserver laufen, so kann man im ``Dockerfile`` mit dem `
 
 Benötigt der Dienst Zugriff auf das Dateisystem um Daten persistent zu halten, so sollten die benötigten Verzeichnisse "Volumes" werden. Mit dem ``VOLUME`` Befehl im ``Dockerfile`` kann dies erreicht werden.
 
-Ein Beispiel für ``EXPOSE``und ``VOLUME`` sieht man im ``Dockerfile`` des offiziellen MySQL auf [github:mysql:5.7/Dockerfile](https://github.com/docker-library/mysql/blob/master/5.7/Dockerfile)
+Ein Beispiel für ``EXPOSE``und ``VOLUME`` sieht man im ``Dockerfile`` des offiziellen MySQL auf [github:mysql:5.7/Dockerfile](https://github.com/docker-library/mysql/blob/master/5.7/Dockerfile.debian)
 
     EXPOSE 3306
     VOLUME /var/lib/mysql
