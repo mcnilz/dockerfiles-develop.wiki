@@ -37,17 +37,17 @@ Docker läuft als Daemon. Als Schnittstelle dient das Unix Socket ``/var/run/doc
 
 Um Docker nutzen zu können, benötigt man Images, die man ausführen kann. Entweder zieht man sich fertige Images aus dem Internet oder erzeugt selbst welche. Die Hauptquelle für Images ist [hub.docker.com](https://hub.docker.com/explore/). Diese Registry ist in Docker vorkonfiguriert. Ein einfaches
 
-    docker pull debian:stretch-slim
+    docker pull debian:buster-slim
 
-zieht das neueste [Debian Stretch Image](https://hub.docker.com/_/debian/) von Docker Hub auf deinen Rechner oder Server. Mit
+zieht das neueste [Debian Buster Image](https://hub.docker.com/_/debian/) von Docker Hub auf deinen Rechner oder Server. Mit
 
     docker images
 
 kann man alle verfügbaren Images auflisten.
 
-Das ``debian:stretch-slim`` Image könnte man jetzt schon mit
+Das ``debian:buster-slim`` Image könnte man jetzt schon mit
 
-    docker run --rm -ti debian:stretch-slim /bin/bash
+    docker run --rm -ti debian:buster-slim /bin/bash
 
 ausführen und eine Shell öffnen. Aber dazu später mehr. Jetzt geht es erstmal darum wie man eigene Images erzeugt.
 
@@ -57,14 +57,14 @@ In der Regel werden Images skriptgesteuert durch ein "``Dockerfile``" erzeugt.
 
 Ein Beispiel (Dockerfile):
 
-    FROM debian:stretch-slim
-    RUN apt-get update && apt-get install -y lolcat sysvbanner && \
+    FROM debian:buster-slim
+    RUN apt-get update && apt-get install --no-install-recommends -y lolcat sysvbanner && \
         rm -r /var/lib/apt/lists/*
     COPY readme.txt /
     ENV PATH /usr/local/sbin:/usr/local/bin:/usr/sbin:/usr/bin:/sbin:/bin:/usr/games
     CMD banner `cat /readme.txt` | lolcat
 
-Das neue Image baut auf dem Image ``debian:stretch-slim`` auf. Es wird ``lolcat`` und ``sysvbanner`` installiert, die Datei ``readme.txt`` in das Rootverzeichnis kopiert und die Umgebungsvariable ``PATH`` gesetzt. Außerdem wird mit ``CMD`` definiert welcher Befehl per default ausgeführt wird, wenn beim Start nichts weiter angegeben wird.
+Das neue Image baut auf dem Image ``debian:buster-slim`` auf. Es wird ``lolcat`` und ``sysvbanner`` installiert, die Datei ``readme.txt`` in das Rootverzeichnis kopiert und die Umgebungsvariable ``PATH`` gesetzt. Außerdem wird mit ``CMD`` definiert welcher Befehl per default ausgeführt wird, wenn beim Start nichts weiter angegeben wird.
 
 Liegt das ``Dockerfile`` und eine ``readme.txt`` im aktuellen Verzeichnis so kann der Build mit folgendem Befehl angestoßen werden.
 
@@ -183,10 +183,10 @@ Das Image löschen wir mit
 
 Nun zum Thema **Volumes**:
 
-    docker run --rm --volume "$PWD:/workdir" debian:stretch-slim \
+    docker run --rm --volume "$PWD:/workdir" debian:buster-slim \
         /bin/bash -c "echo Hello World >> /workdir/foobar.txt"
 
-Mit ``--volume "$PWD:/workdir"`` mounten wir das aktuelle lokale Verzeichnis in den Container als Verzeichnis ``/workdir``. Wir starten ein ``debian:stretch-slim`` Image und benutzten die ``bash`` um in die Datei ``/workdir/foobar.txt`` zu schreiben. Nach Ausführung liegt die Datei im Verzeichnis und gehört dem User ``root``, da per default alle Prozesse als root gestartet werden.
+Mit ``--volume "$PWD:/workdir"`` mounten wir das aktuelle lokale Verzeichnis in den Container als Verzeichnis ``/workdir``. Wir starten ein ``debian:buster-slim`` Image und benutzten die ``bash`` um in die Datei ``/workdir/foobar.txt`` zu schreiben. Nach Ausführung liegt die Datei im Verzeichnis und gehört dem User ``root``, da per default alle Prozesse als root gestartet werden.
 
 Mit Volumes haben wir also die Möglichkeit Daten in einen Container einzublenden und über die Laufzeit das Containers hinaus persistent zu halten.
 
