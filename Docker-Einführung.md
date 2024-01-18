@@ -18,7 +18,7 @@ Docker wird über den Paketmanager deiner Distribution installiert und als Diens
 
 Nutze WSL2 und installiere Docker Desktop:
 
-   winget install -e --id Docker.DockerDesktop
+    winget install -e --id Docker.DockerDesktop
 
 ### Check
 
