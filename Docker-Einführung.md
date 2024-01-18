@@ -6,11 +6,21 @@ TODO: VM vs Prozesse
 
 ## Installation
 
+### Linux
+
 Skript von [https://get.docker.com/](https://get.docker.com/) ausführen:
 
     curl -fsSL https://get.docker.com/ | sh
 
 Docker wird über den Paketmanager deiner Distribution installiert und als Dienst eingerichtet. Den Hinweis des Skripts sich der Docker-Gruppe hinzuzufügen sollte man befolgen.
+
+### Windows
+
+Nutze WSL2 und installiere Docker Desktop:
+
+   winget install -e --id Docker.DockerDesktop
+
+### Check
 
 Wenn Docker korrekt installiert ist, sollte
 
