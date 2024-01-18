@@ -45,7 +45,7 @@ Docker läuft als Daemon. Als Schnittstelle dient das Unix Socket ``/var/run/doc
 
 ## Images
 
-Um Docker nutzen zu können, benötigt man Images, die man ausführen kann. Entweder zieht man sich fertige Images aus dem Internet oder erzeugt selbst welche. Die Hauptquelle für Images ist [hub.docker.com](https://hub.docker.com/explore/). Diese Registry ist in Docker vorkonfiguriert. Ein einfaches
+Um Docker nutzen zu können, benötigt man Images, die man ausführen kann. Entweder zieht man sich fertige Images aus dem Internet oder erzeugt selbst welche. Die Hauptquelle für Images ist [hub.docker.com](https://hub.docker.com/search?q=). Diese Registry ist in Docker vorkonfiguriert. Ein einfaches
 
     docker pull debian:buster-slim
 
