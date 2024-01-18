@@ -47,19 +47,21 @@ Docker läuft als Daemon. Als Schnittstelle dient das Unix Socket ``/var/run/doc
 
 Um Docker nutzen zu können, benötigt man Images, die man ausführen kann. Entweder zieht man sich fertige Images aus dem Internet oder erzeugt selbst welche. Die Hauptquelle für Images ist [hub.docker.com](https://hub.docker.com/search?q=). Diese Registry ist in Docker vorkonfiguriert. Ein einfaches
 
-    docker pull debian:buster-slim
+    docker pull debian:bookworm-slim
 
-zieht das neueste [Debian Buster Image](https://hub.docker.com/_/debian/) von Docker Hub auf deinen Rechner oder Server. Mit
+zieht das neueste [Debian Bookworm Image](https://hub.docker.com/_/debian/) von Docker Hub auf deinen Rechner oder Server. Mit
 
     docker images
 
 kann man alle verfügbaren Images auflisten.
 
-Das ``debian:buster-slim`` Image könnte man jetzt schon mit
+Das ``debian:bookworm-slim`` Image könnte man jetzt schon mit
 
-    docker run --rm -ti debian:buster-slim /bin/bash
+    docker run --rm -ti debian:bookworm-slim /bin/bash
 
 ausführen und eine Shell öffnen. Aber dazu später mehr. Jetzt geht es erstmal darum wie man eigene Images erzeugt.
+
+Der vollständige Name des Images inklusive Registry lautet docker.io/library/debian:bookworm-slim. Es ist empfehlenswert diesen zu verwenden.
 
 ## Wie werden Images erzeugt?
 
@@ -67,7 +69,7 @@ In der Regel werden Images skriptgesteuert durch ein "``Dockerfile``" erzeugt.
 
 Ein Beispiel (Dockerfile):
 
-    FROM debian:buster-slim
+    FROM docker.io/library/debian:bookworm-slim
     RUN apt-get update && apt-get install --no-install-recommends -y lolcat sysvbanner && \
         rm -r /var/lib/apt/lists/*
     COPY readme.txt /
