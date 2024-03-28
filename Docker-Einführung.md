@@ -30,9 +30,13 @@ sich der Docker-Gruppe hinzuzufügen sollte man befolgen.
 
 ### Windows
 
-Nutze WSL2 und installiere Docker Desktop:
+Nutze WSL2 und installiere Docker Desktop oder Rancher Desktop
 
-    winget install -e --id Docker.DockerDesktop
+```powershell
+winget install -e --id Docker.DockerDesktop
+# oder
+winget install -e --id suse.RancherDesktop
+```
 
 ### Check
 
@@ -80,8 +84,9 @@ Das ``debian:bookworm-slim`` Image könnte man jetzt schon mit
 
 ausführen und eine Shell öffnen. Aber dazu später mehr. Jetzt geht es erstmal darum wie man eigene Images erzeugt.
 
-Der vollständige Name des Images inklusive Registry lautet docker.io/library/debian:bookworm-slim. Es ist empfehlenswert 
-diesen zu verwenden.
+Der vollständige Name des Images inklusive Registry lautet `docker.io/library/debian:bookworm-slim`. Es ist
+empfehlenswert diesen zu verwenden. Im Produktiveinsatz kommt es oft vor, dass man auch Images aus anderen Registries
+oder aus privaten Registries verwendet, so schafft die Verwendung des vollständigen Namens Klarheit.
 
 ## Wie werden Images erzeugt?
 
@@ -98,9 +103,10 @@ ENV PATH /usr/local/sbin:/usr/local/bin:/usr/sbin:/usr/bin:/sbin:/bin:/usr/games
 CMD banner `cat /readme.txt` | lolcat
 ```
 
-Das neue Image baut auf dem Image ``debian:bookworm-slim`` auf. Es wird ``lolcat`` und ``sysvbanner`` installiert, die 
-Datei ``readme.txt`` in das Root Verzeichnis kopiert und die Umgebungsvariable ``PATH`` gesetzt. Außerdem wird mit 
-``CMD`` definiert welcher Befehl per default ausgeführt wird, wenn beim Start nichts weiter angegeben wird.
+Das neue Image baut auf dem Image `docker.io/library/debian:bookworm-slim` auf. Es wird `lolcat` und
+`sysvbanner` installiert, die Datei `readme.txt` in das Root Verzeichnis kopiert und die Umgebungsvariable `PATH` 
+gesetzt. Außerdem wird mit `CMD` definiert welcher Befehl per Default ausgeführt wird, wenn beim Start nichts weiter 
+angegeben wird.
 
 Liegt das ``Dockerfile`` und eine ``readme.txt`` im aktuellen Verzeichnis so kann der Build mit folgendem Befehl
 angestoßen werden.
@@ -117,7 +123,8 @@ man das Tag weg wird ein namenloses Image "``<none>`` erzeugt, dass man aber imm
 identifizieren kann.
 
 Zu Beginn des Builds werden alle Dateien inklusive Unterverzeichnis in dem sich das ``Dockerfile`` befindet zum Daemon
-übertragen. Sollen bestimmte Dateien ausgeschlossen werden, so kann man eine [``.dockerignore``](https://docs.docker.com/engine/reference/builder/#dockerignore-file) Datei anlegen. 
+übertragen. Sollen bestimmte Dateien ausgeschlossen werden, so kann man eine 
+[``.dockerignore``](https://docs.docker.com/engine/reference/builder/#dockerignore-file) Datei anlegen. 
 Das ist besonders wichtig, wenn der Transfer über das Netzwerk geht.
 
     docker images
@@ -155,9 +162,9 @@ Layer schaffen außerdem die Möglichkeit Build-Schritte zu cachen. Führt man d
 aus, so wird man feststellen, dass der zweite Build sehr schnell durchläuft. Docker erkennt, dass der Build auf dem 
 gleichen Base-Image, Quelldateien und Build-Schritten besteht. Ändert man eine Zeile im ``Dockerfile``, so muss nur ab 
 dieser Stelle der nächste Build ausgeführt werden, den Rest holt Docker aus dem Cache.
-Das Wissen darum kann beim Schreiben neuer Dockerfiles viel Zeit sparen. Lang andauernde Build-Schritte wie
-``apt-get install ...`` lässt man möglichst am Anfang ausführen und macht Änderungen erst danach. Dateien kopiert man 
-erst in das Image vor den Schritten von denen sie benötigt werden.
+Das Wissen darum kann beim Schreiben neuer Dockerfiles oder wiederholten Builds viel Zeit sparen. Lang andauernde
+Build-Schritte wie`apt-get install ...` lässt man möglichst am Anfang ausführen und macht Änderungen erst danach.
+Dateien kopiert man erst in das Image vor den Schritten von denen sie benötigt werden.
 
 ## Multi-stage builds
 
@@ -230,7 +237,6 @@ docker inspect --type image \
 Vielleicht hast du im MySQL `Dockerfile` auch schon den neuen Befehl `ENTRYPOINT` gesehen:
 
 ```Dockerfile
-COPY docker-entrypoint.sh /usr/local/bin/
 ENTRYPOINT ["docker-entrypoint.sh"]
 CMD ["mysqld"]
 ```
@@ -326,8 +332,9 @@ Build-Prozess von Docker Images ist darum auch sehr IO intensiv. Läuft dieser a
 darauf ein Auge haben. Belastet es den Server zu stark kann man mit Build-Parametern `--cpu-period`, `-cpu-quota`, 
 `--memory` und weiteren den Prozess zügeln.
 
-Oben haben wir das Schlüsselwort `VOLUME` auch schon im [`Dockerfile`](https://github.com/docker-library/mysql/blob/master/8.0/Dockerfile.debian) von MySQL gesehen. Starten wir MySQL als 
-im Hintergrund laufenden Daemon mit:
+Oben haben wir das Schlüsselwort `VOLUME` auch schon im 
+[`Dockerfile`](https://github.com/docker-library/mysql/blob/master/8.0/Dockerfile.debian) von MySQL gesehen. Starten 
+wir MySQL als im Hintergrund laufenden Daemon mit:
 
 ```bash
 docker run --detach --env "MYSQL_ROOT_PASSWORD=root" --name demo-mysql mysql:8.0
@@ -365,13 +372,15 @@ Es ist sinnvoll seinen Volumes Namen zu geben, allein schon damit man den Überb
 Umgang mit Containern. Angenommen es gab ein Update von MySQL, so kann der bestehende Container bedenkenlos gelöscht
 werden, da alle Daten sicher im Volume sind. Ein Update mit einer kurzen Downtime des MySQL könnte so aussehen:
 
-    docker pull mysql:8.0 && \
-    docker stop demo-mysql && \
-    docker rm demo-mysql && \
-    docker run --detach --volume "demo-mysql-data:/var/lib/mysql" \
-        --name demo-mysql \
-        --env "MYSQL_ROOT_PASSWORD=root" \
-        mysql:8.0 mysqld --default-authentication-plugin=mysql_native_password
+```bash
+docker pull mysql:8.0
+docker stop demo-mysql
+docker rm demo-mysql
+docker run --detach --volume "demo-mysql-data:/var/lib/mysql" \
+    --name demo-mysql \
+    --env "MYSQL_ROOT_PASSWORD=root" \
+    mysql:8.0 mysqld --default-authentication-plugin=mysql_native_password
+```
 
 Zuerst pullen wir das neueste MySQL Image, dann stoppen und löschen wir den Container. Dann starten wir das neue Image 
 mit dem alten Volume.
@@ -392,14 +401,15 @@ Container daran zu linken:
     docker run --rm --link demo-mysql:mysql mysql:8.0 \
         bash -c "echo 'show databases \\G' | mysql -h mysql -u root -p\${MYSQL_ENV_MYSQL_ROOT_PASSWORD}"
 
-Achtung: [--link](https://docs.docker.com/network/links/) ist ein legacy feature und sollte nicht mehr benutzt werden! Wir starten ein MySQL Image, 
-lassen es aber nicht als Server laufen, sondern übergeben ein Kommando, das wir ausführen wollen. Mit dem Parameter 
-`--link demo-mysql:mysql` sagen wir Docker, dass der Container `demo-mysql` über das Netzwerk durch den Hostnamen 
-`mysql` verfügbar sein soll. Als Beispiel führen wir hier den MySQL Client aus und listen alle Datenbanken auf. Eine 
-Besonderheit ist die Benutzung der Umgebungsvariable `${MYSQL_ENV_MYSQL_ROOT_PASSWORD}`. Beim Start des MySQL 
-Containers `demo-mysql` haben wir mit `--env "MYSQL_ROOT_PASSWORD=root"` dem Container als Umgebungsvariable das root
-Passwort mitgegeben. Bei der Verwendung von `--link` werden diese Variablen automatisch übergeben. (Namenskonvention:
-`[HOSTNAME]_ENV_[VARIABLE]`) Stehen in den Umgebungsvariablen sicherheitskritische Daten ist das zu beachten.
+Achtung: [--link](https://docs.docker.com/network/links/) ist ein legacy feature und sollte nicht mehr benutzt werden!
+Wir starten ein MySQL Image, lassen es aber nicht als Server laufen, sondern übergeben ein Kommando, das wir ausführen
+wollen. Mit dem Parameter `--link demo-mysql:mysql` sagen wir Docker, dass der Container `demo-mysql` über das
+Netzwerk durch den Hostnamen `mysql` verfügbar sein soll. Als Beispiel führen wir hier den MySQL Client aus und listen
+alle Datenbanken auf. Eine Besonderheit ist die Benutzung der Umgebungsvariable `${MYSQL_ENV_MYSQL_ROOT_PASSWORD}`.
+Beim Start des MySQL Containers `demo-mysql` haben wir mit `--env "MYSQL_ROOT_PASSWORD=root"` dem Container als
+Umgebungsvariable das root Passwort mitgegeben. Bei der Verwendung von `--link` werden diese Variablen automatisch
+übergeben. (Namenskonvention: `[HOSTNAME]_ENV_[VARIABLE]`) Stehen in den Umgebungsvariablen sicherheitskritische Daten
+ist das zu beachten.
 
 Besser ist es Container über Netzwerke zu verbinden:
 
