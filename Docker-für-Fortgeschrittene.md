@@ -1,35 +1,47 @@
-# Docker für Fortgeschrittene und docker-compose
+# Docker für Fortgeschrittene und Compose (docker-compose)
 
-Mehrere Container und/oder komplexere Setups sollten mit einem Orchestrator verwalten werden. Für die lokale Entwicklung oder single Host Setups ist docker-compose ideal und wird häufig eingesetzt.
+Mehrere Container und/oder komplexere Setups sollten mit einem Orchestrator verwaltet werden. Für die lokale Entwicklung
+oder single Host Setups ist Compose ideal und wird häufig eingesetzt.
 
-In Kombination mit Docker Swarm kann es auch für Multi Host Setups eingesetzt werden, hier ist aber Kubernetes/Helm verbreiteter.
+In Kombination mit Docker Swarm kann es auch für Multi Host Setups eingesetzt werden, hier ist aber Kubernetes/Helm
+verbreiteter.
 
 ## Installation
 
-- https://docs.docker.com/compose/install/
-- oder aus [dockerfiles-develop](https://github.com/mcnilz/dockerfiles-develop) `./bin/docker-compose` ausführen.
+Compose ist heutzutage schon mit docker selbst installiert oder kann als Plugin über den Paketmanager (Linux)
+nachinstalliert werden.
 
-## Beispiel docker-compose.yml
+Prüfen mit
+
+```bash
+docker compose version
+```
+
+Es sollte eine Version 2 sein. Man sollte auf keinen Fall mehr mit der alten Python basierten Version 1 arbeiten.
+
+Hinweis vorweg: In den letzten Jahren hat Compose weiterentwickelt. In diesem Dokument verwende ich die aktuellen
+Kommandos und Syntax. Es ist eine Vielzahl an neuen Commands und Features hinzugekommen, auf die ich hier nicht
+eingehen kann. Die offizielle [Dokumentation](https://docs.docker.com/reference/cli/docker/compose/) ist sehr gut und
+sollte bei speziellen Fragen konsultiert werden.
+
+## Beispiel compose.yaml
 
 aus
 
 ```bash
 docker run --detach --volume "demo-mysql-data:/var/lib/mysql" \
-    --name demo-mysql mysql:8.0 \
     --publish "127.0.0.1:13306:3306" \
+    --name demo-mysql docker.io/library/mysql:8.0 \
     mysqld --default-authentication-plugin=mysql_native_password
 ```
 
 wird
 
 ```yaml
-# docker-compose.yml
-
-version: "2.4"
-
+# compose.yaml
 services:
   mysql:
-    image: mysql:8.0
+    image: docker.io/library/mysql:8.0
     volumes:
       - mysql-data:/var/lib/mysql
     command:
@@ -45,45 +57,52 @@ volumes:
     name: demo-mysql
 ```
 
+Hinweise:
+
+- Man sieht ab und zu noch compose.yaml mit `version: x.x` am Anfang. Dies ist veraltet!
+- Dateiname ist `compose.yaml`. `docker-compose.yml` ist veraltet!
+
 ```bash
-docker-compose up -d
+docker compose up -d
 ```
+
+(Aufräumen mit `docker compose down --volumes`)
 
 ## Die wichtigsten Kommandos
 
-|                            |                                                  |
-| -------------------------- | ------------------------------------------------ |
-| `docker-compose up -d`     | alle Services (Stack) als Daemon starten         |
-| `docker-compose ps`        | Status aller Services                            |
-| `docker-compose start ...` | Container starten                                |
-| `docker-compose stop ...`  | Container stoppen                                |
-| `docker-compose rm ...`    | Container entfernen                              |
-| `docker-compose down`      | Stack stoppen und entfernen                      |
-| `docker-compose run ...`   | einzelnen Service ausführen                      |
-| `docker-compose exec ...`  | einen Prozess innerhalb eines Services ausführen<br />z.B.  `docker-compose exec mysql bash -l`
+| Befehl                     | Beschreibung                                                                                    
+|----------------------------|-------------------------------------------------------------------------------------------------
+| `docker compose up`        | alle Services (Stack) starten und logs ausgeben. Achtung Ctrl-C beendet alle Container          
+| `docker compose up -d`     | alle Services (Stack) als Daemon (-d) starten                                                   
+| `docker compose ps`        | Status aller Services                                                                           
+| `docker compose start ...` | Container starten                                                                               
+| `docker compose stop ...`  | Container stoppen                                                                               
+| `docker compose rm ...`    | Container entfernen                                                                             
+| `docker compose down`      | Stack stoppen und entfernen                                                                     
+| `docker compose run ...`   | einzelnen Service ausführen                                                                     
+| `docker compose exec ...`  | einen Prozess innerhalb eines Services ausführen<br />z.B.  `docker compose exec mysql bash -l` 
 
 ## docker run und docker-compose Entsprechungen
 
-| docker run             | docker-compose           |                                       |
-| ---------------------- | ------------------------ | ------------------------------------- |
-| `--name`               | `services:`              | Container bekommen Namen der Services |
-| `--volume`             | `volumes:`               |
-| `--publish`            | `ports:`                 |
-| `--environment`        | `environment:`           |
-| `IMAGE`                | `image:`                 |
-| `[COMMAND] [ARG...]`   | `command:`               |
-| `--network`            | `networks:`              |
-| `--restart`            | `restart:`               |
-| `--label`              | `labels:`                |
+| docker run           | docker compose |                                       |
+|----------------------|----------------|---------------------------------------|
+| `--name`             | `services:`    | Container bekommen Namen der Services |
+| `--volume`           | `volumes:`     |
+| `--publish`          | `ports:`       |
+| `--environment`      | `environment:` |
+| `IMAGE`              | `image:`       |
+| `[COMMAND] [ARG...]` | `command:`     |
+| `--entrypoint`       | `entrypoint:`  |
+| `--network`          | `networks:`    |
+| `--restart`          | `restart:`     |
+| `--label`            | `labels:`      |
 
 ## Mehrere Services
 
 ```yaml
-version: "2.4"
-
 services:
   mysql:
-    image: mysql:8.0
+    image: docker.io/library/mysql:8.0
     volumes:
       - ./mysql-data:/var/lib/mysql
     command:
@@ -98,7 +117,7 @@ services:
       - "127.0.0.1:3406:3306"
 
   wordpress:
-    image: wordpress
+    image: docker.io/library/wordpress
     volumes:
       - "./html:/var/www/html"
     environment:
@@ -111,12 +130,12 @@ services:
 ```
 
 - MySQL Service
-  - data volume jetzt mit relativem Path
-  - leere default DB und user über Umgebungsvariablen
+    - data volume jetzt mit relativem Path
+    - leere default DB und user über Umgebungsvariablen
 - Wordpress Service:
-  - offizielles Image von [hub.docker.com](https://hub.docker.com/_/wordpress)
-  - Datenbank Einstellungen über Umgebungsvariablen
-  - Volume mit Webroot
+    - offizielles Image von [hub.docker.com](https://hub.docker.com/_/wordpress)
+    - Datenbank Einstellungen über Umgebungsvariablen
+    - Volume mit Webroot
 
 ## Container nicht als root laufen lassen
 
@@ -128,7 +147,7 @@ services:
   ```bash
   docker run --user 1000:1000 ...
   ```
-- docker-compose.yml
+- compose.yaml
   ```yaml
   user: "1000:1000"
   ```
@@ -145,23 +164,21 @@ docker run --user $(id -u):$(id -g) \
 ```
 
 ```yaml
-# docker-compose.yml
-    volumes:
-      - /etc/passwd:/etc/passwd:ro
-      - /etc/group:/etc/group:ro
-    user: "1000:1000"
+# compose.yaml
+volumes:
+  - /etc/passwd:/etc/passwd:ro
+  - /etc/group:/etc/group:ro
+user: "1000:1000"
 ```
 
 ## `.env` file
 
-Mit `.env` Dateien können variable Stellen in der `docker-compose.yml` konfigurierbar gemacht werden:
+Mit `.env` Dateien können variable Stellen in der `compose.yaml` konfigurierbar gemacht werden:
 
 ```yaml
-version: "2.4"
-
 services:
   mysql:
-    image: ${MYSQL_IMAGE:-mysql:8.0}
+    image: ${MYSQL_IMAGE:-docker.io/library/mysql:8.0}
     volumes:
       - ./mysql-data:/var/lib/mysql
     command:
@@ -176,7 +193,7 @@ services:
       - "127.0.0.1:3406:3306"
 
   wordpress:
-    image: wordpress
+    image: docker.io/library/wordpress
     volumes:
       - "./html:/var/www/html"
       - /etc/passwd:/etc/passwd:ro
@@ -190,7 +207,7 @@ services:
       - "127.0.0.1:18080:80"
     user: "${USER_UID:?Bitte echo USER_UID=$(id -u) >> .env ausführen}:${USER_GID:?Bitte echo USER_GID=$(id -g) >> .env ausführen}"
     sysctls:
-    - net.ipv4.ip_unprivileged_port_start=0
+      - net.ipv4.ip_unprivileged_port_start=0
 ```
 
 ```
@@ -211,20 +228,18 @@ USER_GID=1000
 ## [Netzwerke](https://docs.docker.com/compose/networking/)
 
 ```bash
-docker network list
+docker network ls
 ```
 
 ```bash
-docker-compose down
+docker compose down
 ```
 
 ```yaml
-# docker-compose.mysql.yml
-version: "2.4"
-
+# compose.mysql.yaml
 services:
   mysql:
-    image: ${MYSQL_IMAGE:-mysql:8.0}
+    image: ${MYSQL_IMAGE:-docker.io/library/mysql:8.0}
     volumes:
       - ./mysql-data:/var/lib/mysql
     command:
@@ -240,21 +255,20 @@ services:
 ```
 
 ```bash
-docker-compose -f docker-compose.mysql.yml -p mysql up -d
+docker compose -f compose.mysql.yaml -p mysql up -d
+docker network ls
 ```
 
 ```yaml
-# docker-compose.yml
-version: "2.4"
-
+# compose.yaml
 networks:
   mysql:
-    external:
-      name: mysql_default
+    name: mysql_default
+    external: true
 
 services:
   wordpress:
-    image: wordpress
+    image: docker.io/library/wordpress
     networks:
       - mysql
       - default
@@ -274,16 +288,19 @@ services:
       - net.ipv4.ip_unprivileged_port_start=0
 ```
 
+```bash
+docker compose up -d
+docker network ls
+```
+
 ## "webvariants" dev stack
 
-- https://hub.docker.com/r/webvariants/php
+- https://hub.docker.com/r/webvariants/php (abandonware - nicht mehr gepflegt)
 
   Universelles Basis Image für PHP. Muss mit Umgebungsvariablen konfiguriert werden.
 
   ```yml
-  version: "2.4"
-
-  networks:
+    networks:
     mysql:
       external:
         name: mysql_default
@@ -311,10 +328,10 @@ services:
 
   vollständiger Basis Stack mit
 
-  - mysql 5.7 und 8.0
-  - nginx load balancer (automatische Konfiguration)
-  - maildev
-  - phpmyadmin
-  - portainer
-  - xhgui
-  - mkcert
+    - mysql 5.7 und 8.0
+    - nginx load balancer (automatische Konfiguration)
+    - maildev
+    - phpmyadmin
+    - portainer
+    - xhgui
+    - mkcert
